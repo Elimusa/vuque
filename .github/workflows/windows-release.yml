@@ -41,7 +41,7 @@ jobs:
           host: 'windows'
           target: 'desktop'
           arch: 'win64_msvc2022_64'
-          modules: 'qtsvg'
+          # Qt6Svg 已包含在 6.8.3 base 包中，官方仓库无独立 qtsvg 模块
           cache: false
 
       - name: Prepare libVLC runtime
