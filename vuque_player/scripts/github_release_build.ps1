@@ -47,8 +47,8 @@ $importLib = Join-Path $libDir "libvlc.lib"
 & lib.exe "/DEF:$(Join-Path $VlcSdk 'libvlc.def')" "/OUT:$importLib" /MACHINE:X64
 if ($LASTEXITCODE -ne 0) { throw "libvlc 导入库生成失败" }
 
-# 2) 构建（GitHub Windows runner 自带 VS 2022 + CMake）
-cmake -S $ProjectRoot -B $BuildDir -G "Visual Studio 17 2022" -A x64 `
+# 2) 构建（GitHub Windows runner 自带 VS + CMake；不写死生成器版本，自动匹配镜像预装的 VS）
+cmake -S $ProjectRoot -B $BuildDir `
     -DCMAKE_BUILD_TYPE=Release `
     "-DCMAKE_PREFIX_PATH=$QtRoot" `
     "-DLIBVLC_ROOT=$VlcSdk"
