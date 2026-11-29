@@ -8,3 +8,5 @@
 | [xp01](xp01/sync-playlist-model.md) | 播放列表聚合目录同步到客户端（FR-7） | √ 已完成 |
 | [xp02](xp02/cross-platform-build.md) | 跨平台兼容清单与平台适配（NFR-7） | 分层完成 / 兼容项持续推进 |
 | [xp02](xp02/lyrics-mode.md) | 歌词模式与顶部区域重构（LM-1 ~ LM-10） | √ 已完成 |
+| [xp03](xp03/theme-dev01.md) | 主题系统重做（成套主题 + 跟随系统昼夜） | 待开发（规划完成） |
+| [xp04](xp04/lyrics-management.md) | 歌词管理（上传接管歌词库 + 管理视图，LYM-1 ~ LYM-15） | √ 已完成 |

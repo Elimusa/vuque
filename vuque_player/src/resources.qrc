@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file>resources/vuque_player-ico.svg</file>
+        <file>resources/theme.qss</file>
     </qresource>
 </RCC>

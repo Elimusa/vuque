@@ -16,29 +16,34 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 
-# Windows 官方工具链默认值；其他平台使用系统/包管理器提供的 Qt。
-if(WIN32 AND NOT CMAKE_PREFIX_PATH)
-    set(CMAKE_PREFIX_PATH "C:/devkits/clang/Qt/6.8.3/llvm-mingw_64")
+# 不写入任何本机绝对路径：Qt 由 CMAKE_PREFIX_PATH 或 VUQUE_QT_ROOT 指定（GitHub Actions 会设置后者）。
+if(WIN32 AND NOT CMAKE_PREFIX_PATH AND DEFINED ENV{VUQUE_QT_ROOT})
+    set(CMAKE_PREFIX_PATH "$ENV{VUQUE_QT_ROOT}")
 endif()
 
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 
 # libVLC 定位：
-# - Windows：使用随仓库/CMake 缓存指定的最小 SDK（头文件 + 导入库）。
+# - Windows：由 LIBVLC_ROOT / VUQUE_LIBVLC_SDK 指向最小 SDK（头文件 + 导入库）。
+#   仓库自带 third_party/libvlc-sdk，CI 直接指过去即可。
 # - Linux/macOS：由 pkg-config 定位系统或 Homebrew 安装的 libvlc。
+set(LIBVLC_ROOT "$ENV{VUQUE_LIBVLC_SDK}" CACHE PATH "VLC SDK root")
 if(WIN32)
-    set(LIBVLC_ROOT "C:/devkits/clang/libvlc-sdk" CACHE PATH "VLC SDK root")
+    if(LIBVLC_ROOT)
+        set(_vlc_include_hints ${LIBVLC_ROOT}/include ${LIBVLC_ROOT}/sdk/include)
+        set(_vlc_library_hints ${LIBVLC_ROOT}/lib ${LIBVLC_ROOT}/sdk/lib)
+    endif()
     find_path(LIBVLC_INCLUDE_DIR
         NAMES vlc/libvlc.h
-        HINTS ${LIBVLC_ROOT}/include ${LIBVLC_ROOT}/sdk/include
+        HINTS ${_vlc_include_hints}
     )
     find_library(LIBVLC_LIBRARY
         NAMES libvlc
-        HINTS ${LIBVLC_ROOT}/lib ${LIBVLC_ROOT}/sdk/lib
+        HINTS ${_vlc_library_hints}
     )
     if(NOT LIBVLC_INCLUDE_DIR OR NOT LIBVLC_LIBRARY)
-        message(FATAL_ERROR "libVLC not found. Please set LIBVLC_ROOT to the Windows libvlc SDK directory.")
+        message(FATAL_ERROR "libVLC not found. Set LIBVLC_ROOT or VUQUE_LIBVLC_SDK to a libvlc SDK directory (see third_party/libvlc-sdk).")
     endif()
 else()
     find_package(PkgConfig REQUIRED)
@@ -74,6 +79,24 @@ add_executable(VuquePlayer
     src/CustomWidgets.cpp
     src/AppStorage.cpp
     src/Theme.cpp
+    src/themes/ThemeData.cpp
+    src/themes/registry.cpp
+    src/themes/dark_tianqing.cpp
+    src/themes/dark_tenghuang.cpp
+    src/themes/dark_fuzi.cpp
+    src/themes/dark_lixiu.cpp
+    src/themes/dark_falan.cpp
+    src/themes/dark_fahong.cpp
+    src/themes/dark_tianlan.cpp
+    src/themes/dark_anjin.cpp
+    src/themes/light_guanlv.cpp
+    src/themes/light_jiangzi.cpp
+    src/themes/light_guzi.cpp
+    src/themes/light_huaran.cpp
+    src/themes/light_pulan.cpp
+    src/themes/light_xina.cpp
+    src/themes/light_songlv.cpp
+    src/themes/light_zhuanhong.cpp
     src/platform/Platform.cpp
     ${PLATFORM_SOURCES}
     src/resources.qrc

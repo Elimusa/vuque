@@ -1,89 +1,34 @@
 #pragma once
 
-#include <QColor>
-#include <QList>
-#include <QString>
+#include "themes/ThemeSpec.h"
 
 namespace Theme {
 
-enum class Mode { Dark, Light };
+// 注册表（themes/registry.cpp），按菜单顺序排列。
+const QList<ThemeSpec> &registeredThemes();
 
-struct AccentSpec {
-    const char *id;
-    const char *label;
-    QColor base;
-    QColor deep;
-    QColor end;
-    QColor hot;
-    QColor light;
-};
+Mode currentMode();                // 当前生效的深色/浅色模式
+ModeSetting currentModeSetting();  // 用户选择的模式（含跟随系统）
+QString currentThemeId();
+QString currentThemeName();
+QString darkThemeId();
+QString lightThemeId();
+QString defaultThemeId(Mode mode);
 
-struct Palette {
-    // 背景
-    QColor bgBase;
-    QColor glowA;
-    QColor glowB;
-    QColor glowC;
-    QColor dot;
+bool isSystemDark();
+void setSystemDark(bool dark);
+bool detectSystemDark();
 
-    // 文本
-    QColor textPrimary;
-    QColor textBright;
-    QColor textSoft;
-    QColor textMuted;
-    QColor textFaint;
+const ThemeSpec &palette();        // 当前生效的整套配色，供 QSS 与自绘控件共用
+const QList<ThemeSpec> &themes();
+QList<ThemeSpec> themesFor(Mode mode);
+const ThemeSpec *themeById(const QString &id);
+bool isThemeId(const QString &id, Mode mode);
 
-    // 强调色衍生
-    QColor accentBase;
-    QColor accentDeep;
-    QColor accentEnd;
-    QColor accentHot;
-    QColor accentLight;
-    QColor accentHover;
-    QColor accentDeepHover;
-    QColor accentHotHover;
-    QColor accentTagText;
+void configure(ModeSetting setting, const QString &darkId, const QString &lightId);
+void setModeSetting(ModeSetting setting);
+void setThemeId(Mode mode, const QString &id);
 
-    // 面板
-    QColor shellGradA;
-    QColor shellGradB;
-    QColor line;
-    QColor lineSoft;
-    QColor lineStrong;
-    QColor rowBorder;
-    QColor hover;
-    QColor control;
-    QColor chipBg;
-    QColor ghostBg;
-    QColor pageBg;
-    QColor tableBg;
-    QColor tagBg;
-    QColor tagBorder;
-    QColor playerGradA;
-    QColor playerGradB;
-    QColor sidebarGradA;
-    QColor sidebarGradB;
-    QColor headerBg;
-    QColor detailGradA;
-    QColor detailGradB;
-    QColor lyricsBg;
-    QColor modalBg;
-    QColor panelSolid;
-    QColor modalPanelA;
-    QColor modalPanelB;
-    QColor toastBg;
-    QColor toastBorder;
-    QColor scrollbar;
-    QColor sliderTrack;
-    QColor iconDefault;
-};
-
-Mode currentMode();
-QString currentAccentId();
-const Palette &palette();
-void setTheme(Mode mode, const QString &accentId);
 QString styleSheet();
-const QList<AccentSpec> &accents();
-QColor withAlpha(const QColor &color, int alpha);
 
 } // namespace Theme

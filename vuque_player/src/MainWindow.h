@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QDateTime>
 #include <QMainWindow>
 #include <QListWidgetItem>
 #include <QPoint>
@@ -12,6 +13,7 @@ class CoverArt;
 class EqualizerBar;
 class GradientSlider;
 class QAction;
+class QActionGroup;
 class QFrame;
 class QHBoxLayout;
 class QLabel;
@@ -60,14 +62,23 @@ private slots:
     void onSearchChanged(const QString &text);
     void toggleDetail();
     void showList();
+    void showLyricsMgr();
     void changePage(int page);
     void uploadLyrics();
     void showToast(const QString &message);
+    void onSystemSchemeChanged();
 
 private:
     enum class RepeatMode { All, One, Off };
-    enum class UiViewMode { ListView, DetailView, LyricsView };
-    enum ContentPage { ListPage = 0, DetailPage = 1, LyricsPage = 2 };
+    enum class UiViewMode { ListView, DetailView, LyricsView, LyricsMgrView };
+    enum ContentPage { ListPage = 0, DetailPage = 1, LyricsPage = 2, LyricsMgrPage = 3 };
+
+    struct LyricsEntry {
+        QString path;
+        QString songTitle;
+        bool linked = false;
+        QDateTime added;
+    };
 
     void buildUi();
     void applyStyle();
@@ -75,8 +86,9 @@ private:
     void updateStatusBadgeWidth();
     bool updatePageSize();
     void loadLibrary();
+    void loadThemeConfig(const QJsonObject &config);
     void saveConfig();
-    void saveIndex();
+    bool saveIndex();
     void playTrack(int index);
     // 选中（不播放）：只切换列表高亮，正在播放的音乐与播放器面板保持不变
     void selectTrack(int index);
@@ -85,6 +97,10 @@ private:
     void refreshPlayer();
     void refreshDetail();
     void refreshLyricsStage();
+    QList<LyricsEntry> collectLyricsEntries() const;
+    void refreshLyricsMgr();
+    void removeLyricsEntry(const QString &path);
+    void updateLyricsColumnWidths();
     void refreshPages(int totalPages);
     void updateLyrics();
     void updatePlayIcon();
@@ -134,6 +150,7 @@ private:
     QListWidget *m_plList = nullptr;
     QLabel *m_plCountBadge = nullptr;
     QLineEdit *m_search = nullptr;
+    QWidget *m_searchBox = nullptr;
     QLabel *m_searchIcon = nullptr;
     QPushButton *m_detailBtn = nullptr;
     QLabel *m_viewTitle = nullptr;
@@ -145,10 +162,13 @@ private:
     QPushButton *m_clearBtn = nullptr;
     QPushButton *m_backBtn = nullptr;
     QPushButton *m_uploadLyricsBtn = nullptr;
+    QToolButton *m_lyricsMgrBtn = nullptr;
     QToolButton *m_settingsBtn = nullptr;
     QMenu *m_themeMenu = nullptr;
+    QAction *m_themeSectionAction = nullptr;
+    QActionGroup *m_themeActionGroup = nullptr;
     QList<QAction *> m_modeActions;
-    QList<QAction *> m_accentActions;
+    QList<QAction *> m_themeActions;
 
     CoverArt *m_npArt = nullptr;
     CoverArt *m_detailArt = nullptr;
@@ -184,14 +204,23 @@ private:
     QWidget *m_lyricsView = nullptr;
     QFrame *m_lyricsStage = nullptr;
     QListWidget *m_lyricsStageLines = nullptr;
+    QWidget *m_lyricsMgrView = nullptr;
+    QTableWidget *m_lyricsTable = nullptr;
+    QWidget *m_lyricsMgrEmpty = nullptr;
+    QLabel *m_lyricsMgrEmptyIcon = nullptr;
 
     QWidget *m_toast = nullptr;
     QLabel *m_toastIcon = nullptr;
     QLabel *m_toastText = nullptr;
+    QLabel *m_toastCountdown = nullptr;
+    QToolButton *m_toastClose = nullptr;
     QTimer *m_toastTimer = nullptr;
+    int m_toastSeconds = 0;
+    bool m_toastPaused = false;
 
     QList<Track> m_tracks;
     QList<Playlist> m_playlists;
+    QList<LyricsEntry> m_lyricsEntries;
     QString m_query;
     QString m_plFilter; // 为空表示“全部歌曲”
     UiViewMode m_viewMode = UiViewMode::ListView;

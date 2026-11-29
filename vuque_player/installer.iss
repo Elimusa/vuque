@@ -12,7 +12,8 @@ UninstallDisplayIcon={app}\VuquePlayer.exe
 WizardSmallImageFile=src\resources\vuque_player.ico
 
 [Files]
-Source: "build\Desktop_x86_windows_msys_pe_64bit_Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 安装包只收录打包脚本生成的自包含分发目录 dist/，避免把构建中间产物带进安装包。
+Source: "dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Vuque Player"; Filename: "{app}\VuquePlayer.exe"; IconFilename: "{app}\VuquePlayer.exe"

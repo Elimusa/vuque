@@ -1,0 +1,4 @@
+# shell 脚本与工作流配置必须保持 LF，避免 Windows _checkout 后解析失败
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

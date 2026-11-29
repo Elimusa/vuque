@@ -1,11 +1,16 @@
 #include "AppStorage.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QSaveFile>
 #include <QStandardPaths>
+#include <QUuid>
 
 QString AppStorage::baseDir()
 {
@@ -31,10 +36,148 @@ QString AppStorage::indexPath()
     return baseDir() + QStringLiteral("/library.json");
 }
 
+QString AppStorage::lyricsDir()
+{
+    return baseDir() + QStringLiteral("/lyrics");
+}
+
 void AppStorage::ensureDirectories()
 {
     QDir().mkpath(baseDir());
     QDir().mkpath(cacheDir());
+    QDir().mkpath(lyricsDir());
+}
+
+namespace {
+
+// 库内文件名使用“曲目名-短哈希.扩展名”，先清洗非法字符，避免中文/特殊字符导致写入失败。
+QString safeLyricsFileName(const QString &rawTitle, int maxLength)
+{
+    QString name;
+    for (const QChar &ch : rawTitle) {
+        const ushort code = ch.unicode();
+        const bool illegal = ch == QLatin1Char('/') || ch == QLatin1Char('\\') ||
+                             ch == QLatin1Char(':') || ch == QLatin1Char('*') ||
+                             ch == QLatin1Char('?') || ch == QLatin1Char('"') ||
+                             ch == QLatin1Char('<') || ch == QLatin1Char('>') ||
+                             ch == QLatin1Char('|') || code < 32;
+        name.append(illegal ? QLatin1Char('_') : ch);
+    }
+    name = name.trimmed();
+    if (name.size() > maxLength) {
+        name = name.left(maxLength);
+    }
+    while (!name.isEmpty() && (name.endsWith(QLatin1Char('.')) || name.endsWith(QLatin1Char(' ')))) {
+        name.chop(1);
+    }
+    return name.isEmpty() ? QStringLiteral("未命名歌曲") : name;
+}
+
+Qt::CaseSensitivity pathCaseSensitivity()
+{
+#ifdef Q_OS_WIN
+    return Qt::CaseInsensitive;
+#else
+    return Qt::CaseSensitive;
+#endif
+}
+
+} // namespace
+
+bool AppStorage::isLyricsInLibrary(const QString &path)
+{
+    if (path.isEmpty() || !QDir::isAbsolutePath(path)) {
+        return false;
+    }
+    const QString root = QDir::cleanPath(QDir(lyricsDir()).absoluteFilePath(QStringLiteral(".")));
+    const QString target = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    const QString prefix = root + QLatin1Char('/');
+    if (target.size() <= prefix.size() || !target.startsWith(prefix, pathCaseSensitivity())) {
+        return false;
+    }
+    // 只接受歌词库根目录下的直接文件，拒绝子目录与目录本身。
+    return !target.mid(prefix.size()).contains(QLatin1Char('/'));
+}
+
+bool AppStorage::copyLyricsIntoLibrary(const QString &sourcePath, const QString &trackTitle,
+                                       QString *outPath, QString *error)
+{
+    const auto fail = [error](const QString &message) {
+        if (error) *error = message;
+        return false;
+    };
+
+    const QFileInfo sourceInfo(sourcePath);
+    if (!sourceInfo.exists() || !sourceInfo.isFile()) {
+        return fail(QStringLiteral("歌词文件不存在"));
+    }
+    if (!sourceInfo.isReadable()) {
+        return fail(QStringLiteral("歌词文件不可读"));
+    }
+    QFile source(sourcePath);
+    if (!source.open(QIODevice::ReadOnly)) {
+        return fail(QStringLiteral("无法读取歌词文件"));
+    }
+    const QByteArray content = source.readAll();
+    source.close();
+    if (QString::fromUtf8(content).trimmed().isEmpty()) {
+        return fail(QStringLiteral("歌词文件内容为空"));
+    }
+
+    QString suffix = sourceInfo.suffix().toLower();
+    if (suffix != QStringLiteral("lrc") && suffix != QStringLiteral("txt")) {
+        suffix = QStringLiteral("lrc");
+    }
+    // 内容 + 时间戳 + UUID 参与短哈希：不同曲目、同一曲目多次上传都得到独立文件。
+    const QByteArray seed = content + QByteArray::number(QDateTime::currentMSecsSinceEpoch()) +
+                            QUuid::createUuid().toByteArray();
+    const QString hash = QCryptographicHash::hash(seed, QCryptographicHash::Sha1).toHex().left(8);
+    const QString fileName = QStringLiteral("%1-%2.%3")
+                                 .arg(safeLyricsFileName(trackTitle, 60), hash, suffix);
+    const QString finalPath = QDir(lyricsDir()).absoluteFilePath(fileName);
+
+    ensureDirectories();
+    QSaveFile dest(finalPath);
+    if (!dest.open(QIODevice::WriteOnly)) {
+        return fail(QStringLiteral("无法写入歌词库"));
+    }
+    dest.write(content);
+    if (!dest.commit()) {
+        return fail(QStringLiteral("歌词写入歌词库失败"));
+    }
+    if (outPath) {
+        *outPath = finalPath;
+    }
+    return true;
+}
+
+bool AppStorage::removeLyricsFromLibrary(const QString &path, QString *error)
+{
+    if (!isLyricsInLibrary(path)) {
+        if (error) *error = QStringLiteral("不是歌词库内的文件");
+        return false;
+    }
+    const QFileInfo info(path);
+    if (!info.exists()) {
+        return true;
+    }
+    if (!QFile::remove(path)) {
+        if (error) *error = QStringLiteral("无法删除歌词库文件");
+        return false;
+    }
+    return true;
+}
+
+QStringList AppStorage::libraryLyricsFiles()
+{
+    ensureDirectories();
+    QStringList files;
+    const QFileInfoList infos = QDir(lyricsDir()).entryInfoList(
+        {QStringLiteral("*.lrc"), QStringLiteral("*.txt")}, QDir::Files, QDir::Name);
+    for (const QFileInfo &info : infos) {
+        files << info.absoluteFilePath();
+    }
+    return files;
 }
 
 bool AppStorage::loadConfig(QJsonObject &out)

@@ -1,116 +1,9 @@
 :root{
-    /* 强调色（默认 紫罗兰，由 html[data-accent] 覆盖） */
-    --accent:#7c5cff;
-    --accent-deep:#4a3ee0;
-    --accent-end:#25d4e6;
-    --accent-hot:#1f9fbd;
-    --accent-light:#b9a9ff;
-
-    /* 深色主题（默认，由 html[data-theme="light"] 覆盖） */
-    --bg:#06060a;
-    --text:#eef0f7;
-    --text-bright:#ffffff;
-    --text-2:#c7cad8;
-    --muted:#8b90a6;
-    --muted-2:#6b7089;
-    --line:rgba(255,255,255,.09);
-    --line-soft:rgba(255,255,255,.06);
-    --line-strong:rgba(255,255,255,.16);
-    --hover:rgba(255,255,255,.09);
-    --control:rgba(255,255,255,.04);
-    --chip-bg:rgba(255,255,255,.05);
-    --ghost-bg:rgba(255,255,255,.045);
-    --page-bg:rgba(255,255,255,.035);
-    --table-bg:rgba(255,255,255,.022);
-    --tag-bg:rgba(255,255,255,.05);
-    --tag-border:rgba(255,255,255,.1);
-    --row-border:rgba(255,255,255,.045);
-    --shell-grad-a:rgba(18,18,26,.86);
-    --shell-grad-b:rgba(10,10,16,.9);
-    --inset-highlight:rgba(255,255,255,.06);
-    --sidebar-grad-a:rgba(255,255,255,.05);
-    --sidebar-grad-b:rgba(255,255,255,.015);
-    --player-grad-a:rgba(255,255,255,.045);
-    --player-grad-b:rgba(255,255,255,.012);
-    --header-bg:rgba(21,21,29,.97);
-    --detail-grad-a:rgba(255,255,255,.05);
-    --detail-grad-b:rgba(255,255,255,.015);
-    --lyrics-bg:rgba(255,255,255,.02);
-    --modal-bg:rgba(4,4,8,.7);
-    --panel-solid:#14141d;
-    --modal-panel-a:#14141d;
-    --modal-panel-b:#0d0d14;
-    --field-bg:rgba(255,255,255,.05);
-    --scrollbar:rgba(255,255,255,.12);
-    --scrollbar-2:rgba(255,255,255,.14);
-    --slider-track:rgba(255,255,255,.12);
-    --glow-b:rgba(37,212,230,.18);
-    --glow-c:rgba(255,104,166,.12);
-    --dot:rgba(255,255,255,.16);
-    --accent-soft-text:var(--accent-light);
-    --shadow:0 24px 70px rgba(0,0,0,.55);
-    --card-shadow:0 18px 40px rgba(0,0,0,.28);
-    --modal-shadow:0 30px 80px rgba(0,0,0,.65);
-
+    /* 共享骨架 token：全部配色在 css/themes/ 每主题一份（html[data-theme="…"]），与 Qt ThemeSpec 一一对应 */
     --radius:22px;
     --radius-sm:14px;
     --font:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
-  }
-
-  /* ---------- 强调色 6 选（与 Qt Theme.cpp AccentSpec 一致） ---------- */
-  html[data-accent="cyan"]{ --accent:#25d4e6; --accent-deep:#1f9fbd; --accent-end:#4fc3ff; --accent-hot:#1f9fbd; --accent-light:#a8ecf4; }
-  html[data-accent="pink"]{ --accent:#ff68a6; --accent-deep:#e0448f; --accent-end:#ff9f6b; --accent-hot:#e0448f; --accent-light:#ffb3d1; }
-  html[data-accent="green"]{ --accent:#34d399; --accent-deep:#0ea471; --accent-end:#7ce6c9; --accent-hot:#0ea471; --accent-light:#a7f3d0; }
-  html[data-accent="orange"]{ --accent:#ff9f43; --accent-deep:#e07b1f; --accent-end:#ffd166; --accent-hot:#e07b1f; --accent-light:#ffd0a1; }
-  html[data-accent="blue"]{ --accent:#4f8cff; --accent-deep:#2f5fe0; --accent-end:#34d3e0; --accent-hot:#2f5fe0; --accent-light:#a9c4ff; }
-
-  /* ---------- 浅色主题 ---------- */
-  html[data-theme="light"]{
-    --bg:#e9ebf3;
-    --text:#22242f;
-    --text-bright:#0c0d13;
-    --text-2:#43465a;
-    --muted:#5d6275;
-    --muted-2:#7d8296;
-    --line:rgba(22,25,40,.15);
-    --line-soft:rgba(22,25,40,.09);
-    --line-strong:rgba(22,25,40,.2);
-    --hover:rgba(22,25,40,.09);
-    --control:rgba(22,25,40,.05);
-    --chip-bg:rgba(22,25,40,.055);
-    --ghost-bg:rgba(22,25,40,.05);
-    --page-bg:rgba(22,25,40,.043);
-    --table-bg:rgba(255,255,255,.45);
-    --tag-bg:rgba(22,25,40,.063);
-    --tag-border:rgba(22,25,40,.11);
-    --row-border:rgba(22,25,40,.08);
-    --shell-grad-a:rgba(255,255,255,.92);
-    --shell-grad-b:rgba(250,251,255,.88);
-    --inset-highlight:rgba(255,255,255,.9);
-    --sidebar-grad-a:rgba(20,24,40,.03);
-    --sidebar-grad-b:rgba(20,24,40,.008);
-    --player-grad-a:rgba(20,24,40,.04);
-    --player-grad-b:rgba(20,24,40,.012);
-    --header-bg:rgba(248,249,252,.97);
-    --detail-grad-a:rgba(255,255,255,.95);
-    --detail-grad-b:rgba(246,248,252,.96);
-    --lyrics-bg:rgba(15,18,32,.055);
-    --modal-bg:rgba(30,33,48,.45);
-    --panel-solid:#ffffff;
-    --modal-panel-a:#ffffff;
-    --modal-panel-b:#f2f3f8;
-    --field-bg:rgba(22,25,40,.05);
-    --scrollbar:rgba(22,25,40,.24);
-    --scrollbar-2:rgba(22,25,40,.24);
-    --slider-track:rgba(16,20,36,.15);
-    --glow-b:rgba(37,212,230,.1);
-    --glow-c:rgba(255,104,166,.08);
-    --dot:rgba(20,24,40,.1);
-    --accent-soft-text:var(--accent-deep);
-    --shadow:0 24px 70px rgba(30,38,70,.18);
-    --card-shadow:0 18px 40px rgba(30,38,70,.12);
-    --modal-shadow:0 30px 80px rgba(30,38,70,.3);
   }
 
   *{box-sizing:border-box}
@@ -178,10 +71,10 @@
   .brand-mark{
     width:44px;height:44px;flex:0 0 auto;border-radius:14px;
     display:grid;place-items:center;
-    background:linear-gradient(140deg,var(--accent),var(--accent-deep) 60%,var(--accent-hot));
+    background:linear-gradient(140deg,var(--btn-a),var(--btn-b));
     box-shadow:0 10px 24px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .brand-mark svg{width:22px;height:22px;color:#fff}
+  .brand-mark svg{width:22px;height:22px;color:var(--accent-on,#fff)}
   .brand-name{margin:0;font-size:17px;font-weight:600;letter-spacing:.2px}
   .brand-sub{margin:2px 0 0;font-size:11.5px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
 
@@ -256,8 +149,8 @@
     display:flex;align-items:center;justify-content:center;gap:8px;
     width:100%;padding:11px 14px;margin-top:4px;
     border-radius:12px;
-    font-size:13px;font-weight:500;color:#fff;
-    background:linear-gradient(135deg,var(--accent),var(--accent-deep));
+    font-size:13px;font-weight:500;color:var(--accent-on,#fff);
+    background:linear-gradient(135deg,var(--btn-a),var(--btn-b));
     box-shadow:0 10px 24px color-mix(in srgb, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255,255,255,.28);
     transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
   }
@@ -266,9 +159,17 @@
   .btn-add svg{width:15px;height:15px}
 
   .side-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line-soft)}
-
   /* ---------- 设置按钮与主题菜单 ---------- */
   .settings-wrap{position:relative;margin-bottom:8px}
+  /* 侧栏底部：歌词管理 + 设置两个入口并排一行，等宽 */
+  .side-foot{display:flex;align-items:stretch;gap:8px}
+  .side-foot > button.settings-btn,
+  .side-foot > .settings-wrap{flex:0 0 auto;width:calc(50% - 4px);min-width:0;margin-bottom:8px}
+  .side-foot .settings-btn{
+    height:30px;padding:0 8px;gap:6px;font-size:11px;border-radius:9px;
+    justify-content:center;
+  }
+  .side-foot .settings-btn svg{width:13px;height:13px}
   .settings-btn{
     display:inline-flex;align-items:center;gap:8px;
     width:100%;height:36px;padding:0 12px;border-radius:11px;
@@ -279,7 +180,7 @@
   .settings-btn:hover{background:var(--hover);color:var(--text-bright)}
   .settings-btn svg{width:14px;height:14px;flex:0 0 auto}
   .menu{
-    position:absolute;left:0;bottom:calc(100% + 8px);min-width:192px;z-index:70;
+    position:absolute;left:0;bottom:calc(100% + 8px);min-width:216px;z-index:70;
     padding:6px;border-radius:12px;
     border:1px solid var(--line);background:var(--panel-solid);
     box-shadow:0 18px 44px var(--modal-shadow);
@@ -299,16 +200,18 @@
     width:13px;height:13px;flex:0 0 auto;border-radius:7px;
     border:1px solid var(--line);display:grid;place-items:center;
   }
-  .menu-item.is-checked .menu-check{background:var(--accent);border-color:var(--accent)}
+  .menu-item.is-checked .menu-check{background:var(--btn-a);border-color:var(--btn-a)}
   .menu-item.is-checked .menu-check::after{
     content:"";width:4px;height:8px;
-    border:solid #fff;border-width:0 1.6px 1.6px 0;
+    border:solid var(--accent-on,#fff);border-width:0 1.6px 1.6px 0;
     transform:rotate(45deg) translate(-.5px,-.5px);
   }
   .menu-sep{height:1px;background:var(--line-soft);margin:5px 8px}
-  .swatch{
-    width:14px;height:14px;flex:0 0 auto;border-radius:5px;
-    background:var(--sw);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
+  /* 主题预览色块：背景 + 强调色组合（真实取自该主题的色值） */
+  .theme-swatch{
+    width:17px;height:17px;flex:0 0 auto;border-radius:5px;
+    background:linear-gradient(135deg,var(--sw-bg) 0 62%,var(--sw-accent) 62% 100%);
+    box-shadow:inset 0 0 0 1px rgba(127,127,127,.4);
   }
 
   /* ---------- 主区 ---------- */
@@ -365,8 +268,8 @@
   }
   .btn-ghost:hover{background:var(--hover);color:var(--text-bright);border-color:var(--line-strong)}
   .btn-ghost.is-on{
-    background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 90%, transparent), color-mix(in srgb, var(--accent-deep) 90%, transparent));
-    color:#fff;border-color:transparent;
+    background:linear-gradient(135deg,var(--btn-a),var(--btn-b));
+    color:var(--accent-on,#fff);border-color:transparent;
     box-shadow:0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent);
   }
   .btn-ghost svg{width:14px;height:14px}
@@ -454,8 +357,8 @@
   .icon-btn.is-active{color:var(--accent-soft-text)}
   .play-btn{
     width:54px;height:54px;margin:0 6px;
-    display:grid;place-items:center;border-radius:50%;color:#fff;
-    background:linear-gradient(135deg,var(--accent),var(--accent-deep) 70%,var(--accent-hot));
+    display:grid;place-items:center;border-radius:50%;color:var(--accent-on,#fff);
+    background:linear-gradient(135deg,var(--btn-a),var(--btn-b) 70%);
     box-shadow:0 12px 30px color-mix(in srgb, var(--accent) 44%, transparent), inset 0 1px 0 rgba(255,255,255,.34);
     transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
   }
@@ -614,8 +517,8 @@
   }
   .page-btn:hover:not(:disabled){background:var(--hover);color:var(--text-bright)}
   .page-btn.is-active{
-    color:#fff;border-color:transparent;
-    background:linear-gradient(135deg,var(--accent),var(--accent-deep));
+    color:var(--accent-on,#fff);border-color:transparent;
+    background:linear-gradient(135deg,var(--btn-a),var(--btn-b));
     box-shadow:0 8px 18px color-mix(in srgb, var(--accent) 35%, transparent);
   }
   .page-btn:disabled{opacity:.35;cursor:not-allowed}
@@ -682,14 +585,29 @@
     border:1px solid color-mix(in srgb, var(--accent) 13%, transparent);border-radius:14px;
     padding:16px 18px;background:var(--lyrics-bg);
   }
-  .lyrics h4{
-    margin:0 0 10px;font-size:11.5px;font-weight:500;letter-spacing:1.2px;
+  .lyrics-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .lyrics-head h4{
+    margin:0;font-size:11.5px;font-weight:500;letter-spacing:1.2px;
     text-transform:uppercase;color:var(--muted-2);
   }
+  .lyrics-upload{height:27px;padding:0 10px;font-size:11.5px;border-radius:8px}
   .lyric-lines{display:flex;flex-direction:column;gap:8px;overflow-x:hidden}
   .lyric-lines span{font-size:13px;color:var(--muted-2);transition:color .2s ease, transform .2s ease}
   .lyric-lines span.is-current{color:var(--text-bright);font-weight:500;transform:translateX(4px)}
+  .lyric-lines .lyrics-none{font-size:12.5px;color:var(--muted-2)}
   .lyric-tip{margin:12px 0 0;font-size:11px;color:var(--muted-2)}
+
+  /* ---------- 歌词管理视图 ---------- */
+  #lyricsMgrView{display:flex;flex-direction:column;gap:14px;flex:1 1 auto;min-height:0}
+  #lyricsMgrBody tr{cursor:default}
+  th.col-op,td.col-op{width:88px;text-align:right}
+  .lyr-del{
+    height:26px;padding:0 10px;border-radius:8px;
+    font-size:11.5px;color:var(--text-2);
+    border:1px solid var(--line);background:var(--control);
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .lyr-del:hover{color:#e5484d;border-color:color-mix(in srgb, #e5484d 45%, transparent);background:color-mix(in srgb, #e5484d 10%, transparent)}
 
   /* ---------- 歌词模式 ---------- */
   .lyrics-stage{
@@ -754,8 +672,8 @@
   .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
   .btn-primary{
     height:40px;padding:0 18px;border-radius:11px;
-    font-size:13px;color:#fff;
-    background:linear-gradient(135deg,var(--accent),var(--accent-deep));
+    font-size:13px;color:var(--accent-on,#fff);
+    background:linear-gradient(135deg,var(--btn-a),var(--btn-b));
     box-shadow:0 8px 20px color-mix(in srgb, var(--accent) 34%, transparent);
   }
   .btn-primary:hover{filter:brightness(1.06)}

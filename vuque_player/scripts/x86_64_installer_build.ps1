@@ -142,7 +142,18 @@ Write-Host "自包含目录就绪：$dist" -ForegroundColor Green
 Write-Host "=== 打绿色 ZIP ===" -ForegroundColor Cyan
 $zip = "$releases\VuquePlayerPortableX86_64_$Version.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path "$dist\*" -DestinationPath $zip -Force
+# 文件可能被杀毒/索引短暂占用，重试几次；任何失败都必须让脚本非零退出。
+$compressed = $false
+for ($attempt = 1; $attempt -le 3 -and -not $compressed; $attempt++) {
+    try {
+        Compress-Archive -Path "$dist\*" -DestinationPath $zip -Force -ErrorAction Stop
+        $compressed = $true
+    } catch {
+        if ($attempt -eq 3) { throw "绿色 ZIP 压缩失败：$($_.Exception.Message)" }
+        Start-Sleep -Seconds 1
+    }
+}
+if (-not (Test-Path $zip)) { throw "绿色 ZIP 未生成：$zip" }
 Write-Host "绿色包完成：$zip（用户解压即用，无需安装 Qt/VLC/运行库）" -ForegroundColor Green
 
 # ---------- 4. 可选：Inno Setup 安装包 ----------

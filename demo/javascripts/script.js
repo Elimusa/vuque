@@ -60,6 +60,38 @@
   var FORMATS = ["wav","mp3","flac"];
   var RATES = {"wav":"44.1 kHz","mp3":"44.1 kHz","flac":"48 kHz"};
 
+  /* ---------------- 歌词库（LYM：上传即接管，存于应用数据目录，与用户原文件解耦） ----------------
+     demo 用 localStorage 模拟应用数据目录下的歌词库文件夹；每条记录 = 库内一个歌词文件副本 */
+  var LYRICS_KEY = "vuque-lyrics-lib-v1";
+  var lyricsLib = [];  /* { path: 库内路径, songTitle: 关联歌曲, content: 歌词原文, added: 上传时间 } */
+
+  function loadLyricsLib(){
+    try { lyricsLib = JSON.parse(localStorage.getItem(LYRICS_KEY) || "[]") || []; }
+    catch (err) { lyricsLib = []; }
+    if (!Array.isArray(lyricsLib)) lyricsLib = [];
+  }
+  function saveLyricsLib(){
+    try { localStorage.setItem(LYRICS_KEY, JSON.stringify(lyricsLib)); } catch (err) { /* 隐私模式等场景 */ }
+  }
+  /* 曲目与歌词的关联以歌曲名为键：重复上传即替换（LYM-5），同一文件可复用于多首歌（LYM-6） */
+  function lyricEntryFor(t){
+    for (var i = 0; i < lyricsLib.length; i++){
+      if (lyricsLib[i].songTitle === t.title) return lyricsLib[i];
+    }
+    return null;
+  }
+  function trackByTitle(title){
+    for (var i = 0; i < state.tracks.length; i++){
+      if (state.tracks[i].title === title) return state.tracks[i];
+    }
+    return null;
+  }
+  function nowStamp(){
+    var d = new Date();
+    function p(n){ return String(n).padStart(2, "0"); }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
   function makeTrack(id, title, plId, dirId, dirPath, i){
     var fmt = FORMATS[i % 3];
     var duration = 196 + (i * 41) % 128;
@@ -371,24 +403,41 @@
       '<div><dt>添加时间</dt><dd>' + t.added + '</dd></div>';
 
     var lines = lyricLinesFor(t);
-    $("#lyricLines").innerHTML = lines.map(function(l){
-      return '<span data-t="' + l.t + '">' + esc(l.text) + '</span>';
-    }).join("");
+    $("#lyricLines").innerHTML = lines.length
+      ? lines.map(function(l){
+          return '<span data-t="' + l.t + '">' + esc(l.text) + '</span>';
+        }).join("")
+      : '<div class="lyrics-none">暂无歌词，点击右上角「上传歌词」添加（.lrc / .txt）</div>';
     highlightLyric();
   }
 
   function lyricLinesFor(t){
-    var texts = [
-      t.title + " · 前奏",
-      "夜色落在窗台，风从旧巷穿过",
-      "我把心事折成一只纸船",
-      "让它顺着歌声漂向远处的灯",
-      "你说的那句晚安还在耳边",
-      "城市睡了，只有唱片还在转",
-      "时间很轻，轻得像一声叹息"
-    ];
-    return texts.map(function(text, i){
-      return { t: Math.round(t.duration / texts.length * i), text: text };
+    /* 歌词来自歌词库副本；无歌词返回空，界面显示空状态 */
+    var entry = lyricEntryFor(t);
+    if (!entry) return [];
+    var tagged = [];
+    var plain = [];
+    entry.content.split(/\r\n|\n|\r/).forEach(function(line){
+      var rest = line.trim();
+      if (!rest) return;
+      /* 剥离行首 LRC 时间标签 [mm:ss.xx]，支持一行多时间戳 */
+      var times = [];
+      var m;
+      while ((m = rest.match(/^\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\](.*)$/))){
+        var sec = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseFloat("0." + m[3]) : 0);
+        times.push(Math.round(sec));
+        rest = m[4].trim();
+      }
+      if (times.length){
+        if (rest) times.forEach(function(sec2){ tagged.push({ t: sec2, text: rest }); });
+      } else {
+        plain.push(rest);
+      }
+    });
+    if (tagged.length) return tagged;
+    /* 无时间标签的纯文本：按曲目时长均匀分布 */
+    return plain.map(function(text, i, arr){
+      return { t: Math.round(t.duration / arr.length * i), text: text };
     });
   }
 
@@ -418,6 +467,10 @@
   }
 
   function updateViewTitle(){
+    if (state.view === "mgr"){
+      $("#viewTitle").textContent = "歌词管理";
+      return;
+    }
     if (state.view === "lyrics"){
       $("#viewTitle").textContent = "歌词模式";
       return;
@@ -436,6 +489,7 @@
     renderPlayer();
     if (state.view === "detail") renderDetail();
     if (state.view === "lyrics") renderLyricsStage();
+    if (state.view === "mgr") renderLyricsMgr();
   }
 
   /* ---------------- 播放逻辑 ---------------- */
@@ -571,10 +625,13 @@
 
   function syncTopArea(mode){
     var listMode = mode === "list";
+    var mgrMode = mode === "mgr";
     var lyricsMode = mode === "lyrics";
-    $("#topbar").hidden = !listMode;
-    $("#contextBar").hidden = listMode;
-    if (listMode) return;
+    $("#topbar").hidden = !listMode && !mgrMode;
+    /* 搜索是歌曲列表的内聚功能，歌词管理视图不显示搜索框 */
+    $(".topbar-actions").hidden = mgrMode;
+    $("#contextBar").hidden = listMode || mgrMode;
+    if (listMode || mgrMode) return;
     $("#contextCrumb").innerHTML = lyricsMode
       ? '歌曲列表 / 歌曲详情 / <b>歌词模式</b>'
       : '歌曲列表 / <b>歌曲详情</b>';
@@ -588,6 +645,7 @@
     $("#listView").hidden = true;
     $("#detailView").hidden = false;
     $("#lyricsView").hidden = true;
+    $("#lyricsMgrView").hidden = true;
     $("#content").classList.remove("is-lyrics");
     $("#content").classList.add("is-detail");
     syncTopArea("detail");
@@ -602,6 +660,7 @@
     $("#listView").hidden = true;
     $("#detailView").hidden = true;
     $("#lyricsView").hidden = false;
+    $("#lyricsMgrView").hidden = true;
     $("#content").classList.remove("is-detail");
     $("#content").classList.add("is-lyrics");
     syncTopArea("lyrics");
@@ -615,13 +674,49 @@
     state.view = "list";
     $("#detailView").hidden = true;
     $("#lyricsView").hidden = true;
+    $("#lyricsMgrView").hidden = true;
     $("#listView").hidden = false;
     $("#content").classList.remove("is-detail");
     $("#content").classList.remove("is-lyrics");
     syncTopArea("list");
     updateViewTitle();
     setDetailToggle(false);
+    renderTable();
     $("#content").scrollTop = 0;
+  }
+
+  /* 歌词管理：侧栏底部按钮进入，集中查看与删除歌词库 */
+  function showLyricsMgr(){
+    state.view = "mgr";
+    $("#listView").hidden = true;
+    $("#detailView").hidden = true;
+    $("#lyricsView").hidden = true;
+    $("#lyricsMgrView").hidden = false;
+    $("#content").classList.remove("is-detail");
+    $("#content").classList.remove("is-lyrics");
+    syncTopArea("mgr");
+    updateViewTitle();
+    setDetailToggle(false);
+    $("#trackChip").textContent = lyricsLib.length + " 条";
+    renderLyricsMgr();
+    $("#content").scrollTop = 0;
+  }
+
+  function renderLyricsMgr(){
+    var has = lyricsLib.length > 0;
+    $("#lyricsTableCard").hidden = !has;
+    $("#lyricsMgrEmpty").hidden = has;
+    if (!has) return;
+    $("#lyricsMgrBody").innerHTML = lyricsLib.map(function(e, i){
+      var alive = !!trackByTitle(e.songTitle);
+      return '<tr data-lyric="' + esc(e.path) + '">' +
+        '<td class="col-index"><span class="idx">' + String(i + 1).padStart(2, "0") + '</span></td>' +
+        '<td><div class="t-title">' + esc(e.songTitle) + '</div><div class="t-sub"><span class="fmt">' + (alive ? "已关联曲目" : "曲目已移除") + '</span></div></td>' +
+        '<td class="col-dir"><code title="' + esc(e.path) + '">' + esc(e.path) + '</code></td>' +
+        '<td class="col-time"><span class="time">' + esc(e.added) + '</span></td>' +
+        '<td class="col-op"><button class="lyr-del" type="button" data-del-lyric="' + esc(e.path) + '">删除</button></td>' +
+      '</tr>';
+    }).join("");
   }
 
   /* ---------------- 提示 ---------------- */
@@ -634,72 +729,129 @@
     toastTimer = setTimeout(function(){ el.classList.remove("is-show"); }, 2200);
   }
 
-  /* ---------------- 主题（与 Qt Theme.cpp 行为一致） ---------------- */
-  var ACCENTS = [
-    { id: "purple", name: "紫罗兰" },
-    { id: "cyan", name: "潮汐青" },
-    { id: "pink", name: "樱花粉" },
-    { id: "green", name: "薄荷绿" },
-    { id: "orange", name: "落日橙" },
-    { id: "blue", name: "深海蓝" }
+  /* ---------------- 主题（与 Qt ThemeSpec/registry 行为一致） ---------------- */
+  /* 注册字典：每主题 = 模式组 + 成套配色（css/themes/ 每主题一份变量文件，取自 rdoc/architecture/colors.md 国色表，中日法俄各 4 套：深浅组各 2），新增主题只加数据不改控件。
+     菜单顺序按色相交错排列，相近色不相邻，降低视觉疲劳 */
+  var THEMES = [
+    { id:"dark-tianqing",  name:"天青", group:"dark",  bg:"#07130c", accent:"#a4c9cc" },
+    { id:"dark-tenghuang", name:"藤黄", group:"dark",  bg:"#1c0d0c", accent:"#ffd111" },
+    { id:"dark-fuzi",      name:"撫子", group:"dark",  bg:"#1e1211", accent:"#dc7b8a" },
+    { id:"dark-lixiu",     name:"利休", group:"dark",  bg:"#121016", accent:"#888e7e" },
+    { id:"dark-falan",     name:"法兰", group:"dark",  bg:"#040a14", accent:"#318ce7" },
+    { id:"dark-fahong",    name:"法红", group:"dark",  bg:"#0c0f16", accent:"#e32636" },
+    { id:"dark-tianlan",   name:"天蓝", group:"dark",  bg:"#210f08", accent:"#4a90c2" },
+    { id:"dark-anjin",     name:"暗金", group:"dark",  bg:"#14100b", accent:"#b8912f" },
+    { id:"light-guanlv",   name:"官绿", group:"light", bg:"#f5f2e8", accent:"#2a6e3f" },
+    { id:"light-jiangzi",  name:"绛紫", group:"light", bg:"#f0e2b6", accent:"#6b2c4a" },
+    { id:"light-guzi",     name:"古紫", group:"light", bg:"#f8f2f6", accent:"#895b8a" },
+    { id:"light-huaran",   name:"花染", group:"light", bg:"#fef4f4", accent:"#d7003a" },
+    { id:"light-pulan",    name:"普蓝", group:"light", bg:"#f5f3ef", accent:"#003153" },
+    { id:"light-xina",     name:"锡纳", group:"light", bg:"#f6f2ed", accent:"#8a5a2b" },
+    { id:"light-songlv",   name:"松绿", group:"light", bg:"#e8e6e1", accent:"#2e5c46" },
+    { id:"light-zhuanhong",name:"砖红", group:"light", bg:"#f1e6cc", accent:"#9e3b2e" }
   ];
-  var THEME_KEY = "vuque-theme";
-  var theme = { mode: "dark", accent: "purple" };
+  /* demo 历史版本的主题 id 映射到现主题，升级不掉配置 */
+  var THEME_REMAP = {
+    "dark-aurora":"dark-anjin","dark-obsidian":"dark-tianqing","dark-ember":"dark-tenghuang","dark-forest":"dark-lixiu",
+    "dark-zijin":"dark-anjin","dark-shanchui":"dark-tenghuang","dark-rikuyu":"dark-lixiu","dark-ehuang":"dark-tenghuang",
+    "dark-falanxi":"dark-falan","dark-jin":"dark-anjin","dark-maihuang":"dark-tenghuang",
+    "light-cloud":"light-huaran","light-mist":"light-songlv","light-cream":"light-zhuanhong","light-sakura":"light-huaran",
+    "light-yingzi":"light-huaran","light-guanyao":"light-guanlv","light-yinzhu":"light-huaran","light-xuesong":"light-songlv",
+    "light-gudaizi":"light-guzi","light-hong":"light-huaran","light-pulushi":"light-pulan",
+    "light-falanxihong":"light-huaran","light-anjin":"light-jiangzi"
+  };
+  var DEFAULT_THEME = { dark:"dark-tianqing", light:"light-guanlv" };
+  var THEME_KEY = "vuque-theme-v2";
+  var theme = { mode:"system", dark:DEFAULT_THEME.dark, light:DEFAULT_THEME.light };
+  var systemDarkMq = window.matchMedia("(prefers-color-scheme: dark)");
 
   var settingsBtn = $("#settingsBtn");
   var settingsMenu = $("#settingsMenu");
+  var themeList = $("#themeList");
 
-  function validAccent(id){
-    for (var i = 0; i < ACCENTS.length; i++){
-      if (ACCENTS[i].id === id) return true;
+  function themeById(id){
+    for (var i = 0; i < THEMES.length; i++){
+      if (THEMES[i].id === id) return THEMES[i];
     }
-    return false;
+    return null;
+  }
+  function effectiveMode(){
+    if (theme.mode === "system") return systemDarkMq.matches ? "dark" : "light";
+    return theme.mode;
+  }
+  function currentTheme(){
+    return themeById(theme[effectiveMode()]) || themeById(DEFAULT_THEME[effectiveMode()]);
   }
 
   function loadTheme(){
+    /* 首帧引导脚本已完成迁移并写入 vuque-theme-v2，这里只读与校验 */
     try {
       var raw = localStorage.getItem(THEME_KEY);
-      if (raw){
-        var o = JSON.parse(raw);
-        if (o && (o.mode === "dark" || o.mode === "light")) theme.mode = o.mode;
-        if (o && validAccent(o.accent)) theme.accent = o.accent;
-      }
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o) return;
+      if (o.mode === "dark" || o.mode === "light" || o.mode === "system") theme.mode = o.mode;
+      if (themeById(o.dark) && themeById(o.dark).group === "dark") theme.dark = o.dark;
+      else if (THEME_REMAP[o.dark] && themeById(THEME_REMAP[o.dark])) theme.dark = THEME_REMAP[o.dark];
+      if (themeById(o.light) && themeById(o.light).group === "light") theme.light = o.light;
+      else if (THEME_REMAP[o.light] && themeById(THEME_REMAP[o.light])) theme.light = THEME_REMAP[o.light];
     } catch (err) { /* 忽略损坏的持久化数据 */ }
     applyTheme();
   }
 
   function applyTheme(){
-    document.documentElement.dataset.theme = theme.mode;
-    document.documentElement.dataset.accent = theme.accent;
+    var eff = effectiveMode();
+    document.documentElement.dataset.mode = theme.mode;
+    document.documentElement.dataset.theme = theme[eff];
     try { localStorage.setItem(THEME_KEY, JSON.stringify(theme)); } catch (err) { /* 隐私模式等场景 */ }
     syncSettingsMenu();
   }
+
+  /* 跟随系统：系统昼夜变化实时切换到对应组记住的主题（FR-T3/T7） */
+  var onSystemSchemeChange = function(){
+    if (theme.mode !== "system") return;
+    var prev = document.documentElement.dataset.theme;
+    applyTheme();
+    var now = currentTheme();
+    if (now && now.id !== prev) toast("已跟随系统切换主题：" + now.name);
+  };
+  if (systemDarkMq.addEventListener) systemDarkMq.addEventListener("change", onSystemSchemeChange);
+  else if (systemDarkMq.addListener) systemDarkMq.addListener(onSystemSchemeChange);
 
   function setThemeMode(mode){
     if (theme.mode === mode) return;
     theme.mode = mode;
     applyTheme();
-    toast(mode === "light" ? "已切换到浅色模式" : "已切换到深色模式");
+    toast(mode === "dark" ? "主题模式：深色" : (mode === "light" ? "主题模式：浅色" : "主题模式：跟随系统"));
   }
 
-  function setAccent(id){
-    if (theme.accent === id) return;
-    theme.accent = id;
+  function setTheme(id){
+    var t = themeById(id);
+    if (!t || theme[t.group] === id) return;
+    theme[t.group] = id;
     applyTheme();
-    for (var i = 0; i < ACCENTS.length; i++){
-      if (ACCENTS[i].id === id) { toast("强调色：" + ACCENTS[i].name); break; }
-    }
+    toast("主题：" + t.name);
   }
 
+  /* 菜单只展示当前生效模式的主题组（FR-T7：不允许跨界组合） */
   function syncSettingsMenu(){
+    var eff = effectiveMode();
     settingsMenu.querySelectorAll("[data-theme-mode]").forEach(function(el){
       el.classList.toggle("is-checked", el.dataset.themeMode === theme.mode);
       el.setAttribute("aria-checked", String(el.dataset.themeMode === theme.mode));
     });
-    settingsMenu.querySelectorAll("[data-accent]").forEach(function(el){
-      el.classList.toggle("is-checked", el.dataset.accent === theme.accent);
-      el.setAttribute("aria-checked", String(el.dataset.accent === theme.accent));
-    });
+
+    var label = $("#themeListLabel");
+    if (label) label.textContent = eff === "dark" ? "深色主题" : "浅色主题";
+
+    var currentId = theme[eff];
+    themeList.innerHTML = THEMES.filter(function(t){ return t.group === eff; }).map(function(t){
+      return '<button class="menu-item' + (t.id === currentId ? " is-checked" : "") + '" type="button" role="menuitemradio"' +
+        ' aria-checked="' + (t.id === currentId) + '" data-theme-id="' + t.id + '">' +
+        '<span class="menu-check" aria-hidden="true"></span>' +
+        '<span class="theme-swatch" style="--sw-bg:' + t.bg + ';--sw-accent:' + t.accent + '" aria-hidden="true"></span>' +
+        t.name + '</button>';
+    }).join("");
   }
 
   function openSettingsMenu(){
@@ -721,14 +873,11 @@
     var modeItem = e.target.closest("[data-theme-mode]");
     if (modeItem){
       setThemeMode(modeItem.dataset.themeMode);
-      closeSettingsMenu();
+      /* 菜单保持展开，便于看到主题列表随之切换为对应组 */
       return;
     }
-    var accentItem = e.target.closest("[data-accent]");
-    if (accentItem){
-      setAccent(accentItem.dataset.accent);
-      closeSettingsMenu();
-    }
+    var themeItem = e.target.closest("[data-theme-id]");
+    if (themeItem) setTheme(themeItem.dataset.themeId);
   });
 
   document.addEventListener("click", function(e){
@@ -769,7 +918,9 @@
     state.plFilter = item.dataset.pl === "" ? null : item.dataset.pl;
     state.page = 1;
     renderPlaylists();
-    renderTable();
+    /* 歌词管理视图中切换播放列表：回到歌曲列表视图 */
+    if (state.view === "mgr") showList();
+    else renderTable();
   });
 
   $("#playlistList").addEventListener("keydown", function(e){
@@ -905,6 +1056,69 @@
   $("#backBtn").addEventListener("click", showList);
   $("#lyricsModeBtn").addEventListener("click", showLyrics);
   $("#backDetailBtn").addEventListener("click", showDetail);
+  $("#lyricsMgrBtn").addEventListener("click", showLyricsMgr);
+
+  /* ---------------- 歌词上传与删除（LYM） ---------------- */
+  var lyricsFileInput = $("#lyricsFileInput");
+  var pendingLyricsTrack = null;
+
+  $("#uploadLyricsBtn").addEventListener("click", function(){
+    var t = currentTrack();
+    if (!t){
+      toast("请先选择一首歌曲");
+      return;
+    }
+    pendingLyricsTrack = t.id;
+    lyricsFileInput.value = "";
+    lyricsFileInput.click();
+  });
+
+  lyricsFileInput.addEventListener("change", function(){
+    var t = trackById(pendingLyricsTrack);
+    pendingLyricsTrack = null;
+    var file = lyricsFileInput.files && lyricsFileInput.files[0];
+    if (!t || !file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var content = String(reader.result || "");
+      if (!content.trim()){
+        toast("歌词文件内容为空，未做更改");
+        return;
+      }
+      /* LYM-5：重复上传替换；新副本进歌词库，旧副本清理 */
+      var ext = file.name.toLowerCase().slice(file.name.lastIndexOf(".")) || ".lrc";
+      if (ext !== ".lrc" && ext !== ".txt") ext = ".lrc";
+      var token = Date.now().toString(36).slice(-6);
+      lyricsLib = lyricsLib.filter(function(e){ return e.songTitle !== t.title; });
+      lyricsLib.push({
+        path: "歌词库\\" + t.title + "-" + token + ext,
+        songTitle: t.title,
+        content: content,
+        added: nowStamp()
+      });
+      saveLyricsLib();
+      if (state.view === "detail") renderDetail();
+      if (state.view === "mgr") renderLyricsMgr();
+      toast("已为《" + t.title + "》上传歌词，歌词已存入歌词库");
+    };
+    reader.onerror = function(){
+      /* LYM-9：失败不破坏现状 */
+      toast("歌词上传失败，原歌词状态不变");
+    };
+    reader.readAsText(file);
+  });
+
+  $("#lyricsMgrBody").addEventListener("click", function(e){
+    var del = e.target.closest("[data-del-lyric]");
+    if (!del) return;
+    var path = del.dataset.delLyric;
+    lyricsLib = lyricsLib.filter(function(en){ return en.path !== path; });
+    saveLyricsLib();
+    renderLyricsMgr();
+    $("#trackChip").textContent = lyricsLib.length + " 条";
+    if (state.view === "detail") renderDetail();
+    toast("已删除歌词，关联曲目回到无歌词状态");
+  });
 
   /* 新建 / 重命名播放列表弹层 */
   var plModal = $("#playlistModal");
@@ -1154,6 +1368,7 @@
 
   /* ---------------- 启动 ---------------- */
   loadTheme();
+  loadLyricsLib();
   buildLibrary();
   updatePageSize();
   renderAll();

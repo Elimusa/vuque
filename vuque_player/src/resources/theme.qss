@@ -1,0 +1,112 @@
+QLabel { color: @textPrimary; }
+#titleBar { background: @headerBg; border-bottom: 1px solid @lineSoft; }
+#windowTitle { font-size: 12px; color: @textSoft; }
+QToolButton#winBtn, QToolButton#closeBtn { width: 38px; height: 34px; border: 0; border-radius: 0; background: transparent; }
+QToolButton#winBtn:hover { background: @hover; }
+QToolButton#closeBtn:hover { background: #c42b1c; }
+QToolButton#winBtn::menu-indicator, QToolButton#closeBtn::menu-indicator { image: none; width: 0; }
+#shell { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 @shellA,stop:1 @shellB); border: 0; border-radius: 0; }
+#sidebar { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 @sidebarA,stop:1 @sidebarB); border-right: 1px solid @lineSoft; }
+.brandName { font-size: 16px; font-weight: 600; }
+.brandSub { font-size: 10px; color: @textMuted; letter-spacing: 1px; }
+#sideTitle { font-size: 11px; color: @textFaint; letter-spacing: 1.4px; }
+#sideCount { font-family: Consolas; font-size: 11px; color: @textSoft; padding: 1px 7px; border-radius: 9px; border: 1px solid @line; background: @control; }
+#playlistList { background: transparent; border: 0; }
+#btnAdd { height: 36px; border-radius: 9px; color: @accentOn; font-weight: 500; background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @buttonA,stop:1 @buttonB); }
+#btnAdd:hover { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @buttonAHover,stop:1 @buttonBHover); }
+#sideFoot { border-top: 1px solid @lineSoft; }
+#topbar, #contextBar { border-bottom: 1px solid @lineSoft; }
+#contextBar { background: @headerBg; }
+#contextCrumb { font-size: 12px; color: @textMuted; }
+#viewTitle { font-size: 15px; font-weight: 600; }
+#chip { font-size: 11px; color: @textSoft; padding: 2px 8px; border-radius: 8px; border: 1px solid @line; background: @chipBg; }
+#search { height: 34px; border-radius: 9px; border: 1px solid @line; background: @control; }
+#search QLineEdit { border: 0; background: transparent; font-size: 13px; color: @textPrimary; }
+#search QLineEdit::placeholder { color: @textFaint; }
+#btnGhost { height: 34px; padding: 0 14px; border-radius: 9px; color: @textSoft; border: 1px solid @line; background: @ghostBg; }
+#btnGhost:hover { background: @hover; color: @textBright; border: 1px solid @lineStrong; }
+#btnGhost:checked { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @buttonA,stop:1 @buttonB); color: @accentOn; border: 0; }
+#player { border-bottom: 1px solid @lineSoft; background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 @playerGradA,stop:1 @playerGradB); }
+#npTitle { font-size: 15px; font-weight: 600; }
+#live { font-size: 10px; color: @accentLight; padding: 2px 8px; border-radius: 9px; background: @accentA36; border: 1px solid @accentA71; }
+#npDir, #npFormat, #dot { font-family: Consolas; font-size: 11px; color: @textMuted; }
+QToolButton#iconBtn { width: 34px; height: 34px; border-radius: 17px; border: 0; background: transparent; }
+QToolButton#iconBtn:hover { background: @hover; }
+#playBtn { width: 46px; height: 46px; margin: 0 4px; border-radius: 23px; border: 0; color: @accentOn; background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @buttonA,stop:0.7 @buttonB); }
+#playBtn:hover { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @buttonAHover,stop:0.7 @buttonBHover); }
+#muteBtn { width: 26px; height: 26px; border: 0; background: transparent; }
+#time { font-family: Consolas; font-size: 11px; color: @textMuted; min-width: 42px; qproperty-alignment: AlignCenter; }
+#content { background: transparent; }
+#trackTable { background: @tableBg; border: 1px solid @line; border-radius: 10px; }
+#trackTable::item { border: 0; background: transparent; }
+#trackTable::item:selected { background: transparent; }
+QHeaderView::section { background: @headerBg; color: @textFaint; border: 0; border-bottom: 1px solid @lineSoft; padding: 8px 12px; font-size: 11px; letter-spacing: 1px; }
+#emptyState { background: transparent; border: 1px dashed @line; border-radius: 10px; }
+#emptyTitle { font-size: 15px; color: @textSoft; }
+#emptyHint { font-size: 12px; color: @textFaint; }
+#pagerInfo { font-size: 12px; color: @textFaint; }
+#pageBtn { min-width: 30px; height: 30px; border-radius: 8px; color: @textSoft; border: 1px solid @line; background: @pageBg; font-family: Consolas; }
+#pageBtn:hover { background: @hover; color: @textBright; }
+#pageBtn:checked { color: @accentOn; border: 0; background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @buttonA,stop:1 @buttonB); }
+#pageBtn:disabled { color: @textFaint; background: transparent; border: 1px solid @lineSoft; }
+#pageEllipsis { color: @textFaint; min-width: 24px; font-family: Consolas; qproperty-alignment: AlignCenter; }
+#detailScroll, #detailInner { background: transparent; border: 0; }
+#crumb { font-size: 12px; color: @textMuted; }
+#crumb b { color: @textSoft; }
+#detailBody { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @detailA,stop:1 @detailB); border: 1px solid @accentA41; border-radius: 16px; }
+#detailTitle { font-size: 26px; font-weight: 600; color: @textBright; }
+#detailFile { font-family: Consolas; font-size: 12px; color: @textMuted; }
+#tag { font-size: 11px; color: @textSoft; padding: 4px 10px; border-radius: 11px; border: 1px solid @tagBorder; background: @tagBg; }
+#tagAccent { font-size: 11px; color: @accentTagText; padding: 4px 10px; border-radius: 11px; border: 1px solid @accentA122; background: @accentA51; }
+#facts { border: 1px solid @lineSoft; border-radius: 12px; background: @tableBg; }
+#factLabel { font-size: 11px; color: @textFaint; letter-spacing: 0.4px; }
+#factValue { font-family: Consolas; font-size: 12px; color: @textSoft; }
+#lyrics { background: @lyricsBg; border: 1px solid @accentA33; border-radius: 14px; }
+#lyricsTitle { font-size: 11px; color: @textMuted; letter-spacing: 1px; }
+#lyricsList { background: transparent; border: 0; color: @textMuted; }
+#lyricsList::item { height: 30px; }
+#lyricsList::item:selected { background: transparent; color: @textBright; }
+#lyricsView { background: transparent; }
+#lyricsStage { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @detailA,stop:1 @detailB); border: 1px solid @accentA41; border-radius: 18px; }
+#lyricsStageList { background: transparent; border: 0; color: @textMuted; }
+#lyricsStageList::item { padding: 6px 12px; border: 0; }
+#lyricsStageList::item:selected { background: transparent; }
+#modal { background: @modalBg; }
+#modalPanel { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 @modalPanelA,stop:1 @modalPanelB); border: 1px solid @line; border-radius: 18px; }
+#modalTitle { font-size: 16px; font-weight: 600; }
+#modalDesc { font-size: 12px; color: @textMuted; }
+#fieldLabel { font-size: 11px; color: @textFaint; }
+#fieldError { font-size: 12px; color: #e5566d; }
+#modalPanel QLineEdit { height: 42px; padding: 0 12px; border-radius: 11px; border: 1px solid @line; background: @fieldBg; font-family: Consolas; color: @textPrimary; }
+#btnPrimary { height: 40px; padding: 0 18px; border-radius: 11px; color: @accentOn; border: 0; background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 @buttonA,stop:1 @buttonB); }
+#toast { color: @toastOn; font-size: 16px; font-weight: 600; border-radius: 18px; background: @toastBg; border: 1px solid @accentLight; }
+#toast QLabel { color: @toastOn; font-size: 16px; font-weight: 600; background: transparent; border: 0; }
+#toast #toastCountdown { color: @accentLight; font-family: Consolas; font-size: 14px; font-weight: 600; }
+QToolButton#toastClose { color: @toastOn; font-size: 22px; border: 0; background: transparent; padding: 0; }
+QToolButton#toastClose:hover { color: @accentLight; background: @hover; border-radius: 6px; }
+QScrollBar:vertical { width: 10px; background: transparent; }
+QScrollBar::handle:vertical { background: @scrollbar; border-radius: 5px; margin: 3px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QMenu { background: @panelSolid; border: 1px solid @line; border-radius: 12px; padding: 6px; }
+QMenu::item { color: @textPrimary; padding: 7px 24px 7px 12px; border-radius: 8px; }
+QMenu::item:selected { background: @hover; }
+QMenu::section { color: @textFaint; font-size: 11px; letter-spacing: 1px; padding: 8px 10px 2px; }
+QMenu::separator { height: 1px; background: @lineSoft; margin: 5px 8px; }
+QMenu::indicator { width: 13px; height: 13px; margin-left: 2px; border-radius: 7px; }
+QMenu::indicator:checked { background: @accent; }
+QMenu::indicator:unchecked { border: 1px solid @line; }
+/* 侧栏底部：歌词管理 / 设置等宽并排（与 demo 的小按钮小字号一致） */
+QToolButton#lyricsMgrBtn, QToolButton#settingsBtn { height: 30px; padding: 0 8px; border-radius: 9px; color: @textSoft; border: 1px solid @line; background: @control; font-size: 11px; }
+QToolButton#lyricsMgrBtn:hover, QToolButton#settingsBtn:hover { background: @hover; color: @textPrimary; }
+QToolButton#lyricsMgrBtn::menu-indicator, QToolButton#settingsBtn::menu-indicator { image: none; width: 0; }
+
+/* 歌词管理视图 */
+#lyricsMgrView { background: transparent; }
+#lyricsTable { background: @tableBg; border: 1px solid @line; border-radius: 10px; }
+#lyricsTable::item { border: 0; background: transparent; color: @textSoft; }
+#lyricsTable::item:selected { background: transparent; }
+#lyricsMgrEmpty { background: transparent; border: 1px dashed @line; border-radius: 10px; }
+#lyricsMgrEmptyTitle { font-size: 15px; color: @textSoft; }
+#lyricsMgrEmptyHint { font-size: 12px; color: @textFaint; }
+QPushButton#lyricsDelBtn { height: 26px; padding: 0 10px; border-radius: 8px; color: @textSoft; border: 1px solid @line; background: @control; font-size: 11px; }
+QPushButton#lyricsDelBtn:hover { color: @danger; border: 1px solid @danger; background: @dangerSoft; }

@@ -2,7 +2,7 @@
 
 项目技术栈：`C++17` + `Qt 6.8.3` + `libVLC`（Windows 官方工具链：LLVM/Clang MinGW）。解码核心来自 VLC，界面使用 Qt Widgets。
 
-> 兼容目标：Windows / Linux / macOS。功能层保持跨平台，平台差异统一收敛到 `src/platform/`；当前完成度见 [兼容性清单](#5-平台兼容清单)。
+> **1.0 正式支持范围：Windows x86-64**（已实机验证构建、播放、歌词与自包含分发）。Linux / macOS 是源码级兼容目标，1.0 未提供安装包，也未做实机验证；平台差异统一收敛到 `src/platform/`，当前完成度见 [兼容性清单](#5-平台兼容清单)。
 
 ---
 
@@ -31,7 +31,7 @@ VLC 运行时（最终用户不需要装，仅开发/打包用）提供 `libvlc.
 
 ### 1.1 路径配置（两种方式）
 
-**方式 A — 用打包脚本（推荐）**：脚本会自动套用内置默认值，其他路径设置环境变量覆盖即可：
+**方式 A — 用打包脚本（推荐）**：所有路径都由环境变量提供，脚本不会写死任何本机目录：
 
 ```powershell
 $env:VUQUE_QT_ROOT    = "D:\Qt\6.8.3\mingw_64"
@@ -40,16 +40,18 @@ $env:VUQUE_VLC_ROOT   = "C:\Program Files\VideoLAN\VLC"
 $env:VUQUE_LIBVLC_SDK = "D:\dev\libvlc-sdk"
 ```
 
-**方式 B — 手动 cmake**：用 `CMAKE_PREFIX_PATH` 和 `LIBVLC_ROOT` 参数指定，`CC`/`CXX` 指向 clang：
+**方式 B — 手动 cmake**：用 `CMAKE_PREFIX_PATH` 和 `LIBVLC_ROOT` 参数指定，`CC`/`CXX` 指向你的工具链：
 
 ```powershell
-$env:PATH = "D:\Qt\6.8.3\mingw_64\bin;D:\Qt\Tools\llvm-mingw1706_64\bin;$env:PATH"
+$env:PATH = "$env:VUQUE_QT_ROOT\bin;$env:VUQUE_MINGW_BIN;$env:PATH"
 $env:CC = "x86_64-w64-mingw32-clang.exe"
 $env:CXX = "x86_64-w64-mingw32-clang++.exe"
 cmake -S . -B build-release -G Ninja `
-  -DCMAKE_PREFIX_PATH="D:\Qt\6.8.3\mingw_64" `
-  -DLIBVLC_ROOT="D:\dev\libvlc-sdk"
+  -DCMAKE_PREFIX_PATH="$env:VUQUE_QT_ROOT" `
+  -DLIBVLC_ROOT="$env:VUQUE_LIBVLC_SDK"
 ```
+
+仓库自带 `third_party/libvlc-sdk/`（头文件 + `libvlc.def`），CI 直接用它生成 MSVC 导入库；本地也可把它作为 `LIBVLC_ROOT`。
 
 ---
 
@@ -80,10 +82,10 @@ vuque_player/
 先执行第 1 节的环境配置，然后：
 
 ```powershell
-cd C:\Users\ace\workspace\vuque\vuque_player
+cd vuque_player
 cmake -S . -B build -G Ninja `
-  -DCMAKE_PREFIX_PATH="C:\devkits\clang\Qt\6.8.3\llvm-mingw_64" `
-  -DLIBVLC_ROOT="C:\devkits\clang\libvlc-sdk"
+  -DCMAKE_PREFIX_PATH="$env:VUQUE_QT_ROOT" `
+  -DLIBVLC_ROOT="$env:VUQUE_LIBVLC_SDK"
 cmake --build build
 ```
 
@@ -225,11 +227,13 @@ plugins\            （整个插件目录，包含各格式解码器）
 
 ### 4.5 绿色版
 
-把 exe 目录整体压缩为 ZIP 即可分发。用户解压后直接运行 `VuquePlayer.exe`，无需安装。
+一键脚本会自动组装自包含目录 `dist/`（exe + Qt 运行时 + Clang 运行时 + libVLC DLL/插件），并压缩为 `releases\VuquePlayerPortableX86_64_<版本>.zip`。用户解压后直接运行 `VuquePlayer.exe`，无需安装 Qt、VLC 或运行库。
+
+> 不建议直接压缩 `build-release/`：该目录只有 exe 和构建中间产物，缺少运行时依赖。
 
 ### 4.6 制作安装包
 
-推荐使用 Inno Setup 或 NSIS。以下是 Inno Setup 脚本示例（`installer.iss`）：
+推荐使用打包脚本的 `-Installer` 参数：脚本会把版本号、输出目录与 `Source: "dist\*"` 写入临时 ISS 后调用 `iscc`，不会改动仓库里的 `installer.iss`。仓库中的 `installer.iss` 已默认使用 `dist\` 与 `releases\`，也可直接用于 `iscc installer.iss`：
 
 ```iss
 [Setup]
@@ -237,13 +241,13 @@ AppName=Vuque Player
 AppVersion=1.0
 DefaultDirName={pf}\VuquePlayer
 DefaultGroupName=Vuque Player
-OutputDir=installer
+OutputDir=releases
 OutputBaseFilename=VuquePlayerInstallerX86_64_1.0
 Compression=lzma
 SolidCompression=yes
 
 [Files]
-Source: "build-release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Vuque Player"; Filename: "{app}\VuquePlayer.exe"
@@ -253,7 +257,8 @@ Name: "{commondesktop}\Vuque Player"; Filename: "{app}\VuquePlayer.exe"
 编译：
 
 ```powershell
-iscc installer.iss
+powershell -ExecutionPolicy Bypass -File .\scripts\x86_64_installer_build.ps1 -Installer
+# 或直接：iscc installer.iss（前提：dist/ 已由打包脚本生成）
 ```
 
 生成的安装包位于 `releases\VuquePlayerInstallerX86_64_1.0.exe`。
@@ -262,18 +267,38 @@ iscc installer.iss
 
 ### 4.7 发布检查清单
 
-- ○ Release 构建成功，无调试输出
-- ○ 在未安装 Qt 和 VLC 的机器上可启动
-- ○ 能播放 MP3、FLAC、M4A 等常见格式
-- ○ 播放列表、拖动进度、音量、自动下一首正常
-- ○ 中文文件名和中文路径正常显示与播放
-- ○ 安装包卸载后无残留（Inno Setup 默认处理）
+符号说明：√ 已验证；△ 部分验证（见备注）；○ 未验证。本次为 Windows x86-64 本机验证记录。
+
+- √ Release / Debug 构建成功，无调试输出
+- √ `dist/` 自包含目录在干净 `PATH`（不含 Qt/VLC）下可启动，绿色 ZIP 生成成功
+- √ WAV、MP3、FLAC 实机播放正常；△ M4A 本机无样本，依赖 libVLC 插件但未实测
+- √ 播放列表切换、详情/歌词/歌词管理切换、音量静音正常
+- △ 进度拖动与自动下一首：代码路径已实现，自动化未能可靠模拟真实鼠标拖动与自然播完，建议发布前手动确认一次
+- √ 中文文件名与中文路径可正常显示与播放
+- ○ 安装包卸载后无残留：Inno Setup 默认行为，尚未实机安装验证
+
+### 4.8 GitHub Actions 发布
+
+仓库提供 `.github/workflows/windows-release.yml`，在 `windows-latest` 上用 MSVC + Qt 6.8.3 构建并打包：
+
+- 触发方式：推送 `v*` 标签自动发布；也可在 Actions 页面手动触发并指定版本号。
+- 依赖准备：工作流自动下载 VLC 3.0.21 运行时，并用仓库内 `third_party/libvlc-sdk/libvlc.def` 生成 MSVC 导入库。
+- 产物：`VuquePlayerPortableX86_64_<版本>.zip` 与同名 `.sha256`，同时上传为 Actions artifact；打标签时自动创建 GitHub Release。
+- 发布文档：`LICENSE`、`THIRD_PARTY_NOTICES.md` 会随 ZIP 一起分发，满足 GPL 源码/许可声明要求。
+
+本地等价构建命令：
+
+```powershell
+$env:VUQUE_QT_ROOT = "<Qt msvc2019_64 根目录>"
+$env:VUQUE_VLC_ROOT = "<VLC 解包目录>"
+& .\scripts\github_release_build.ps1 -Version 1.0
+```
 
 ---
 
 ## 5. 平台兼容清单
 
-项目以 Windows / Linux / macOS 为兼容目标。功能层保持跨平台，操作系统差异统一收敛到 `src/platform/`，欢迎按下面的清单继续补全各平台能力。
+项目以 Windows / Linux / macOS 为兼容目标。功能层保持跨平台，操作系统差异统一收敛到 `src/platform/`；**1.0 发布包只覆盖 Windows x86-64**，其余平台为后续目标，欢迎按下面的清单继续补全。
 
 符号说明：√ 已完成；○ 计划中或未开始。
 

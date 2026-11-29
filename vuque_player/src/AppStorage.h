@@ -3,6 +3,7 @@
 #include <QJsonObject>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 #include <QMetaType>
 
@@ -46,8 +47,17 @@ public:
     static QString cacheDir();
     static QString configPath();
     static QString indexPath();
+    static QString lyricsDir();
 
     static void ensureDirectories();
+
+    // 歌词库操作：复制进库 / 删除库内文件 / 扫描库内文件。
+    // 复制与删除失败时通过 error 返回可展示给用户的原因。
+    static bool copyLyricsIntoLibrary(const QString &sourcePath, const QString &trackTitle,
+                                      QString *outPath, QString *error = nullptr);
+    static bool removeLyricsFromLibrary(const QString &path, QString *error = nullptr);
+    static bool isLyricsInLibrary(const QString &path);
+    static QStringList libraryLyricsFiles();
 
     static bool loadConfig(QJsonObject &out);
     static bool saveConfig(const QJsonObject &config);

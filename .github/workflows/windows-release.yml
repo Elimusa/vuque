@@ -1,0 +1,75 @@
+name: Windows x86-64 Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.0)'
+        required: false
+        default: '1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    outputs:
+      zip: ${{ steps.package.outputs.zip }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Setup Qt 6.8.3 (MSVC 2019 64-bit)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2019_64'
+          modules: 'svg'
+          cache: true
+
+      - name: Prepare libVLC runtime
+        shell: pwsh
+        run: |
+          $vlcVersion = '3.0.21'
+          $installer = "vlc-$vlcVersion-win64.exe"
+          Invoke-WebRequest -Uri "https://download.videolan.org/pub/videolan/vlc/$vlcVersion/win64/$installer" -OutFile $installer
+          7z x $installer -o"vlc-portable" -y | Out-Null
+          $libvlc = Get-ChildItem -Path 'vlc-portable' -Recurse -Filter 'libvlc.dll' | Select-Object -First 1
+          if (-not $libvlc) { throw 'VLC 解包后未找到 libvlc.dll' }
+          $vlcRoot = $libvlc.DirectoryName
+          "VUQUE_VLC_ROOT=$vlcRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "VUQUE_VLC_ROOT=$vlcRoot"
+
+      - name: Build and package
+        id: package
+        shell: pwsh
+        env:
+          VUQUE_VERSION: ${{ github.event.inputs.version || github.ref_name || '1.0' }}
+        run: |
+          .\vuque_player\scripts\github_release_build.ps1 -Version $env:VUQUE_VERSION
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VuquePlayerPortableX86_64
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true

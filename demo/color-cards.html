@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>四国主题色卡 · 中日法俄</title>
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<style>
+  :root{
+    --ink:#1c1a16;
+    --ink-2:#57524a;
+    --ink-3:#8c8578;
+    --line:#e8e3d9;
+    --card:#ffffff;
+    --serif:'Songti SC','STSong','SimSun',Georgia,serif;
+    --sans:'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',sans-serif;
+    --mono:'SF Mono','Menlo','Consolas','Courier New',monospace;
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 10% -10%, #fdfbf6 0%, rgba(253,251,246,0) 62%),
+      radial-gradient(900px 520px at 102% -4%, #eef4f1 0%, rgba(238,244,241,0) 58%),
+      linear-gradient(180deg,#fbfaf7 0%, #f3f1ea 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+  }
+  .page{ max-width:1240px; margin:0 auto; padding:34px 20px 60px; }
+
+  /* ---------- Hero ---------- */
+  .eyebrow{
+    margin:0 0 14px; font-size:12px; font-weight:700;
+    letter-spacing:.3em; color:var(--ink-3);
+  }
+  .hero-title{
+    font-family:var(--serif);
+    font-size:clamp(34px,7vw,58px);
+    line-height:1.02; font-weight:900; letter-spacing:.02em;
+    margin:0 0 16px; color:#17150f;
+  }
+  .hero-sub{
+    max-width:660px; margin:0 0 24px;
+    font-size:16px; line-height:1.75; color:var(--ink-2);
+  }
+  .hero-stats{ display:flex; flex-wrap:wrap; gap:12px; }
+  .stat{
+    min-width:118px; padding:12px 18px; border-radius:14px;
+    background:rgba(255,255,255,.74); border:1px solid var(--line);
+  }
+  .stat b{
+    display:block; font-family:Georgia,'Times New Roman',serif;
+    font-size:24px; line-height:1.1; color:#17150f;
+  }
+  .stat span{ font-size:12px; letter-spacing:.1em; color:var(--ink-3); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; flex-wrap:wrap; margin:32px 0 20px;
+  }
+  .filters{
+    display:flex; gap:6px; padding:6px; border-radius:999px;
+    background:rgba(255,255,255,.72); border:1px solid var(--line);
+  }
+  .filter-btn{
+    border:0; cursor:pointer; padding:8px 16px; border-radius:999px;
+    background:transparent; color:var(--ink-2);
+    font-family:inherit; font-size:14px; font-weight:600;
+    transition:background .25s cubic-bezier(.2,.8,.2,1), color .25s, transform .2s;
+  }
+  .filter-btn:hover{ color:var(--ink); transform:translateY(-1px); }
+  .filter-btn[aria-pressed="true"]{ background:#1c1a16; color:#fff; }
+  .toolbar-hint{ font-size:13px; color:var(--ink-3); letter-spacing:.04em; }
+
+  /* ---------- Grid ---------- */
+  .grid{ display:grid; grid-template-columns:1fr; gap:18px; }
+  @media (min-width:640px){ .grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (min-width:1040px){ .grid{ grid-template-columns:repeat(4,1fr); gap:20px; } }
+
+  /* ---------- Color card ---------- */
+  .color-card{
+    display:flex; flex-direction:column; overflow:hidden;
+    border-radius:20px; background:var(--card);
+    border:1px solid rgba(28,26,22,.08);
+    box-shadow:0 20px 42px -30px rgba(28,22,10,.55), 0 2px 8px rgba(28,22,10,.05);
+    transition:transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s;
+    animation:cardRise .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .color-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 30px 54px -28px rgba(28,22,10,.48), 0 3px 10px rgba(28,22,10,.06);
+  }
+  .color-card.is-hidden{ display:none; }
+  @keyframes cardRise{
+    from{ transform:translateY(14px); }
+    to{ transform:none; }
+  }
+  .color-card:nth-child(1){ animation-delay:0s; }
+  .color-card:nth-child(2){ animation-delay:.04s; }
+  .color-card:nth-child(3){ animation-delay:.08s; }
+  .color-card:nth-child(4){ animation-delay:.12s; }
+  .color-card:nth-child(5){ animation-delay:.16s; }
+  .color-card:nth-child(6){ animation-delay:.2s; }
+  .color-card:nth-child(7){ animation-delay:.24s; }
+  .color-card:nth-child(8){ animation-delay:.28s; }
+  .color-card:nth-child(9){ animation-delay:.32s; }
+  .color-card:nth-child(10){ animation-delay:.36s; }
+  .color-card:nth-child(11){ animation-delay:.4s; }
+  .color-card:nth-child(12){ animation-delay:.44s; }
+  .color-card:nth-child(13){ animation-delay:.48s; }
+  .color-card:nth-child(14){ animation-delay:.52s; }
+  .color-card:nth-child(15){ animation-delay:.56s; }
+  .color-card:nth-child(16){ animation-delay:.6s; }
+
+  .card-main{
+    flex:1; display:flex; flex-direction:column;
+    padding:20px 20px 22px;
+    background:var(--c); color:var(--fg);
+  }
+  .card-meta{ display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+  .tag{
+    font-size:11px; font-weight:700; letter-spacing:.12em;
+    padding:4px 9px; border-radius:999px;
+    border:1px solid currentColor;
+  }
+  .card-name{
+    font-family:var(--serif);
+    font-size:30px; line-height:1.12; font-weight:900;
+    letter-spacing:.05em; margin:0 0 8px;
+  }
+  .card-hex{
+    font-family:var(--mono);
+    font-size:13px; letter-spacing:.12em; margin:0 0 12px;
+  }
+  .card-desc{ font-size:15px; line-height:1.62; margin:0; }
+
+  .card-demo{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    padding:13px 16px;
+    background:var(--fg);
+  }
+  .demo-item{ display:inline-flex; align-items:center; gap:7px; }
+  .demo-fg{
+    color:var(--c);
+    font-family:Georgia,'Times New Roman',serif;
+    font-size:17px; font-weight:700; line-height:1;
+  }
+  .demo-bg{
+    width:24px; height:24px; border-radius:7px;
+    background:var(--c);
+    box-shadow:inset 0 0 0 1px rgba(127,127,127,.45);
+  }
+  .demo-label{
+    font-size:12px; letter-spacing:.1em; color:var(--c);
+  }
+  .copy-btn{
+    margin-left:auto; border:0; cursor:pointer;
+    padding:9px 16px; border-radius:999px;
+    background:var(--c); color:var(--fg);
+    font-family:inherit; font-size:13px; font-weight:700; letter-spacing:.04em;
+    box-shadow:0 8px 16px -10px rgba(28,22,10,.65);
+    transition:transform .2s cubic-bezier(.2,.8,.2,1), filter .2s, background .25s;
+  }
+  .copy-btn:hover{ filter:brightness(1.07); transform:translateY(-1px); }
+  .copy-btn:active{ transform:translateY(0) scale(.97); }
+  .copy-btn.copied{
+    background:transparent; color:var(--c); filter:none;
+    box-shadow:inset 0 0 0 2px var(--c);
+  }
+
+  /* ---------- Footer ---------- */
+  .foot{
+    margin-top:36px; padding-top:20px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    font-size:13px; color:var(--ink-3); letter-spacing:.04em;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .color-card{ animation:none; }
+    .color-card:hover{ transform:none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <p class="eyebrow">TRADITIONAL COLOR ATLAS · 中日法俄</p>
+    <h1 class="hero-title">四国主题色卡</h1>
+    <p class="hero-sub">从中国、日本、法国、俄罗斯各选 4 个最具代表性的传统色，浅色系与暗色系各半。每张色卡都把这个颜色分别当背景、当前景和当按钮用了一次，能直接看清它在界面里的实际表现。</p>
+    <div class="hero-stats">
+      <div class="stat"><b>4</b><span>国家</span></div>
+      <div class="stat"><b>16</b><span>主题色</span></div>
+      <div class="stat"><b>8 / 8</b><span>浅色系 / 暗色系</span></div>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="筛选与说明">
+    <div class="filters" role="group" aria-label="按国别筛选">
+      <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button class="filter-btn" type="button" data-filter="china" aria-pressed="false">中国</button>
+      <button class="filter-btn" type="button" data-filter="japan" aria-pressed="false">日本</button>
+      <button class="filter-btn" type="button" data-filter="france" aria-pressed="false">法国</button>
+      <button class="filter-btn" type="button" data-filter="russia" aria-pressed="false">俄罗斯</button>
+    </div>
+    <p class="toolbar-hint">点击色卡右下按钮可复制色值</p>
+  </section>
+
+  <section class="grid" id="cardGrid">
+
+    <!-- 中国 · 浅 -->
+    <article class="color-card" data-country="china" style="--c:#a4c9cc; --fg:#10262b;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">中国</span>
+          <span class="tag">浅色系</span>
+        </div>
+        <h3 class="card-name">天青</h3>
+        <p class="card-hex">#A4C9CC</p>
+        <p class="card-desc">雨过天青的汝窑釉色，宋代极简审美的代表。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#A4C9CC">复制色值</button>
+      </div>
+    </article>
+
+    <article class="color-card" data-country="china" style="--c:#f5f2e8; --fg:#26241d;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">中国</span>
+          <span class="tag">浅色系</span>
+        </div>
+        <h3 class="card-name">凝脂</h3>
+        <p class="card-hex">#F5F2E8</p>
+        <p class="card-desc">玉脂般的暖白，五正色中“白”的意象化表达。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#F5F2E8">复制色值</button>
+      </div>
+    </article>
+
+    <!-- 中国 · 暗 -->
+    <article class="color-card" data-country="china" style="--c:#c3272b; --fg:#ffffff;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">中国</span>
+          <span class="tag">暗色系</span>
+        </div>
+        <h3 class="card-name">银朱</h3>
+        <p class="card-hex">#C3272B</p>
+        <p class="card-desc">古作印泥与漆器颜料的正红，赤色正统。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#C3272B">复制色值</button>
+      </div>
+    </article>
+
+    <article class="color-card" data-country="china" style="--c:#2a6e3f; --fg:#ffffff;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">中国</span>
+          <span class="tag">暗色系</span>
+        </div>
+        <h3 class="card-name">官绿</h3>
+        <p class="card-hex">#2A6E3F</p>
+        <p class="card-desc">沉稳深绿，陆游诗中“官绿”即此色。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#2A6E3F">复制色值</button>
+      </div>
+    </article>
+
+    <!-- 日本 · 浅 -->
+    <article class="color-card" data-country="japan" style="--c:#fef4f4; --fg:#332429;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">日本</span>
+          <span class="tag">浅色系</span>
+        </div>
+        <h3 class="card-name">桜色</h3>
+        <p class="card-hex">#FEF4F4</p>
+        <p class="card-desc">山樱远望的淡粉，春天的信号色。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#FEF4F4">复制色值</button>
+      </div>
+    </article>
+
+    <article class="color-card" data-country="japan" style="--c:#f8b500; --fg:#332400;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">日本</span>
+          <span class="tag">浅色系</span>
+        </div>
+        <h3 class="card-name">山吹色</h3>
+        <p class="card-hex">#F8B500</p>
+        <p class="card-desc">棣棠花的金黄，典出“无果”和歌。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#F8B500">复制色值</button>
+      </div>
+    </article>
+
+    <!-- 日本 · 暗 -->
+    <article class="color-card" data-country="japan" style="--c:#d7003a; --fg:#ffffff;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">日本</span>
+          <span class="tag">暗色系</span>
+        </div>
+        <h3 class="card-name">紅</h3>
+        <p class="card-hex">#D7003A</p>
+        <p class="card-desc">红花染正红，日本最正统的“红”。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#D7003A">复制色值</button>
+      </div>
+    </article>
+
+    <article class="color-card" data-country="japan" style="--c:#6f4b3e; --fg:#ffffff;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">日本</span>
+          <span class="tag">暗色系</span>
+        </div>
+        <h3 class="card-name">焦茶</h3>
+        <p class="card-hex">#6F4B3E</p>
+        <p class="card-desc">深褐近黑，江户町人的流行色。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#6F4B3E">复制色值</button>
+      </div>
+    </article>
+
+    <!-- 法国 · 浅 -->
+    <article class="color-card" data-country="france" style="--c:#318ce7; --fg:#06182a;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">法国</span>
+          <span class="tag">浅色系</span>
+        </div>
+        <h3 class="card-name">法兰西蓝</h3>
+        <p class="card-hex">#318CE7</p>
+        <p class="card-desc">王室与纹章蓝，国旗三色之一。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#318CE7">复制色值</button>
+      </div>
+    </article>
+
+    <article class="color-card" data-country="france" style="--c:#eae8f2; --fg:#262435;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">法国</span>
+          <span class="tag">浅色系</span>
+        </div>
+        <h3 class="card-name">雪花石膏</h3>
+        <p class="card-hex">#EAE8F2</p>
+        <p class="card-desc">古典雕塑与建筑饰面的冷白。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#EAE8F2">复制色值</button>
+      </div>
+    </article>
+
+    <!-- 法国 · 暗 -->
+    <article class="color-card" data-country="france" style="--c:#e32636; --fg:#ffffff;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">法国</span>
+          <span class="tag">暗色系</span>
+        </div>
+        <h3 class="card-name">法兰西红</h3>
+        <p class="card-hex">#E32636</p>
+        <p class="card-desc">革命与军旗红，象征热血与自由。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#E32636">复制色值</button>
+      </div>
+    </article>
+
+    <article class="color-card" data-country="france" style="--c:#003153; --fg:#ffffff;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">法国</span>
+          <span class="tag">暗色系</span>
+        </div>
+        <h3 class="card-name">普鲁士蓝</h3>
+        <p class="card-hex">#003153</p>
+        <p class="card-desc">18 世纪柏林合成的深蓝，法国画派常用。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#003153">复制色值</button>
+      </div>
+    </article>
+
+    <!-- 俄罗斯 · 浅 -->
+    <article class="color-card" data-country="russia" style="--c:#e8e6e1; --fg:#2a2823;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">俄罗斯</span>
+          <span class="tag">浅色系</span>
+        </div>
+        <h3 class="card-name">灰白色</h3>
+        <p class="card-hex">#E8E6E1</p>
+        <p class="card-desc">冬雪色，用来装饰门窗框与浮雕以突出线条。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#E8E6E1">复制色值</button>
+      </div>
+    </article>
+
+    <article class="color-card" data-country="russia" style="--c:#4a90c2; --fg:#061c2b;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">俄罗斯</span>
+          <span class="tag">浅色系</span>
+        </div>
+        <h3 class="card-name">天蓝色</h3>
+        <p class="card-hex">#4A90C2</p>
+        <p class="card-desc">高纬澄澈天空色，用于洋葱顶与墙面细节。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#4A90C2">复制色值</button>
+      </div>
+    </article>
+
+    <!-- 俄罗斯 · 暗 -->
+    <article class="color-card" data-country="russia" style="--c:#b8912f; --fg:#241a00;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">俄罗斯</span>
+          <span class="tag">暗色系</span>
+        </div>
+        <h3 class="card-name">暗金色</h3>
+        <p class="card-hex">#B8912F</p>
+        <p class="card-desc">源自黄金，东正教教堂洋葱顶与圣像画主色。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#B8912F">复制色值</button>
+      </div>
+    </article>
+
+    <article class="color-card" data-country="russia" style="--c:#2e5c46; --fg:#ffffff;">
+      <div class="card-main">
+        <div class="card-meta">
+          <span class="tag">俄罗斯</span>
+          <span class="tag">暗色系</span>
+        </div>
+        <h3 class="card-name">松绿色</h3>
+        <p class="card-hex">#2E5C46</p>
+        <p class="card-desc">泰加林色，多用于房屋的斜坡顶。</p>
+      </div>
+      <div class="card-demo">
+        <span class="demo-item"><span class="demo-fg">Aa</span><span class="demo-label">前景</span></span>
+        <span class="demo-item"><span class="demo-bg"></span><span class="demo-label">背景</span></span>
+        <button class="copy-btn" type="button" data-hex="#2E5C46">复制色值</button>
+      </div>
+    </article>
+
+  </section>
+
+  <footer class="foot">
+    <span>四国主题色卡 · 中日法俄各 4 色，浅色系与暗色系各 8 个</span>
+    <span>色值仅供设计参考</span>
+  </footer>
+
+</div>
+
+<script>
+  (function(){
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.color-card'));
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+
+    // 筛选：唯一的状态出口，避免残留上次结果
+    function applyFilter(key){
+      cards.forEach(function(card){
+        var show = (key === 'all') || (card.getAttribute('data-country') === key);
+        card.classList.toggle('is-hidden', !show);
+      });
+      filterBtns.forEach(function(btn){
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-filter') === key));
+      });
+    }
+
+    filterBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        applyFilter(btn.getAttribute('data-filter'));
+      });
+    });
+
+    // 复制色值
+    function fallbackCopy(text){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+    }
+
+    function copyText(text){
+      if(navigator.clipboard && window.isSecureContext){
+        return navigator.clipboard.writeText(text)['catch'](function(){ fallbackCopy(text); });
+      }
+      fallbackCopy(text);
+      return Promise.resolve();
+    }
+
+    function setCopyState(btn, copied){
+      btn.textContent = copied ? '已复制 ✓' : '复制色值';
+      btn.classList.toggle('copied', copied);
+      if(btn._copyTimer){ clearTimeout(btn._copyTimer); }
+      if(copied){
+        btn._copyTimer = setTimeout(function(){ setCopyState(btn, false); }, 1400);
+      }
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll('.copy-btn')).forEach(function(btn){
+      btn.addEventListener('click', function(){
+        copyText(btn.getAttribute('data-hex') || '');
+        setCopyState(btn, true);
+      });
+    });
+  })();
+</script>
+</body>
+</html>
