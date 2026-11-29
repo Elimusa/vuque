@@ -1,0 +1,69 @@
+# Build outputs
+build/
+build-*/
+out/
+cmake-build-*/
+
+# Deployment & release artifacts (windeployqt output / portable packages)
+dist/
+releases/
+
+# CMake / Ninja generated files
+CMakeCache.txt
+CMakeCache.txt.prev
+CMakeFiles/
+cmake_install.cmake
+build.ninja
+.ninja_deps
+.ninja_log
+Makefile
+*.autogen/
+*_autogen/
+.qtc_clangd/
+.qtc_package_registry/
+
+# Qt Creator user-specific files
+*.user
+*.user.*
+*.autosave
+*.qmlproject.user
+*.pro.user*
+.qtcreator/
+
+# Compiled binaries & objects
+*.exe
+*.dll
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.moc
+*.pri
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# Logs
+*.log
+logs/
+
+# Temp / OS files
+*.tmp
+*.temp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI tools / IDE workspace data
+.codebuddy/
+.screenshots/
+.trae/
+.trae-html-share-packages/
+
+# Installer output
+*.iss.bak
+Output/

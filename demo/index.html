@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vuque Player</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <!-- 侧栏 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3v6.6" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <p class="brand-name">Vueque</p>
+        <p class="brand-sub">Local Library</p>
+      </div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-head">
+        <span class="side-title">播放列表</span>
+        <span class="side-count" id="plCountBadge">3</span>
+      </div>
+      <ul class="pl-list" id="playlistList"></ul>
+      <button class="btn-add" id="newPlaylistBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        新建播放列表
+      </button>
+    </div>
+
+    <div class="side-foot">
+      <div class="settings-wrap">
+        <button class="settings-btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.2 12a7.3 7.3 0 0 0-.1-1.1l2-1.5-1.9-3.3-2.3.9a7.3 7.3 0 0 0-1.9-1.1L14.6 3h-3.8l-.4 2.5a7.3 7.3 0 0 0-1.9 1.1l-2.3-.9L4.3 8.9l2 1.5a7.3 7.3 0 0 0 0 2.2l-2 1.5 1.9 3.3 2.3-.9a7.3 7.3 0 0 0 1.9 1.1l.4 2.4h3.8l.4-2.4a7.3 7.3 0 0 0 1.9-1.1l2.3.9 1.9-3.3-2-1.5c.05-.37.08-.74.1-1.1Z"/></svg>
+          设置
+        </button>
+        <div class="menu" id="settingsMenu" role="menu" hidden>
+          <div class="menu-label">主题模式</div>
+          <button class="menu-item" type="button" role="menuitemradio" data-theme-mode="dark"><span class="menu-check" aria-hidden="true"></span>深色</button>
+          <button class="menu-item" type="button" role="menuitemradio" data-theme-mode="light"><span class="menu-check" aria-hidden="true"></span>浅色</button>
+          <div class="menu-sep"></div>
+          <div class="menu-label">强调色</div>
+          <button class="menu-item" type="button" role="menuitemradio" data-accent="purple"><span class="menu-check" aria-hidden="true"></span><span class="swatch" style="--sw:#7c5cff" aria-hidden="true"></span>紫罗兰</button>
+          <button class="menu-item" type="button" role="menuitemradio" data-accent="cyan"><span class="menu-check" aria-hidden="true"></span><span class="swatch" style="--sw:#25d4e6" aria-hidden="true"></span>潮汐青</button>
+          <button class="menu-item" type="button" role="menuitemradio" data-accent="pink"><span class="menu-check" aria-hidden="true"></span><span class="swatch" style="--sw:#ff68a6" aria-hidden="true"></span>樱花粉</button>
+          <button class="menu-item" type="button" role="menuitemradio" data-accent="green"><span class="menu-check" aria-hidden="true"></span><span class="swatch" style="--sw:#34d399" aria-hidden="true"></span>薄荷绿</button>
+          <button class="menu-item" type="button" role="menuitemradio" data-accent="orange"><span class="menu-check" aria-hidden="true"></span><span class="swatch" style="--sw:#ff9f43" aria-hidden="true"></span>落日橙</button>
+          <button class="menu-item" type="button" role="menuitemradio" data-accent="blue"><span class="menu-check" aria-hidden="true"></span><span class="swatch" style="--sw:#4f8cff" aria-hidden="true"></span>深海蓝</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主区 -->
+  <main class="main">
+    <section class="player" aria-label="播放控制">
+      <div class="player-row">
+        <div class="np-art" id="npArt" aria-hidden="true"><div class="disc"></div><span class="cover-play" id="npCoverPlay"></span></div>
+        <div class="np-meta">
+          <p class="np-title" id="npTitle">未选择歌曲</p>
+          <p class="np-sub">
+            <span class="live" id="npState"><i></i>已暂停</span>
+            <code id="npDir">—</code>
+            <span class="dot" aria-hidden="true"></span>
+            <span id="npFormat">—</span>
+          </p>
+        </div>
+
+        <div class="transport">
+          <button class="icon-btn" id="shuffleBtn" type="button" aria-label="随机播放" aria-pressed="false" title="随机播放">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4"/><path d="M20 4l-5.5 5.5"/><path d="M16 20h4v-4"/><path d="M4 4l16 16"/><path d="M4 20l4.5-4.5"/></svg>
+          </button>
+          <button class="icon-btn" id="prevBtn" type="button" aria-label="上一曲" title="上一曲">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5a1 1 0 0 1 1 1v11a1 1 0 0 1-2 0v-11a1 1 0 0 1 1-1Z"/><path d="M19 6.3v11.4a1 1 0 0 1-1.54.84l-8.4-5.7a1 1 0 0 1 0-1.68l8.4-5.7A1 1 0 0 1 19 6.3Z"/></svg>
+          </button>
+          <button class="play-btn" id="playBtn" type="button" aria-label="播放" title="播放 / 暂停（空格）">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4a1 1 0 0 0 1.53.85l9.6-6.2a1 1 0 0 0 0-1.7l-9.6-6.2a1 1 0 0 0-1.53.85Z"/></svg>
+          </button>
+          <button class="icon-btn" id="nextBtn" type="button" aria-label="下一曲" title="下一曲">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 5.5a1 1 0 0 0-1 1v11a1 1 0 0 0 2 0v-11a1 1 0 0 0-1-1Z"/><path d="M5 6.3v11.4a1 1 0 0 0 1.54.84l8.4-5.7a1 1 0 0 0 0-1.68l-8.4-5.7A1 1 0 0 0 5 6.3Z"/></svg>
+          </button>
+          <button class="icon-btn is-active" id="repeatBtn" type="button" aria-label="循环方式：列表循环" aria-pressed="true" title="列表循环">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/></svg>
+          </button>
+        </div>
+
+        <div class="player-side">
+          <div class="volume">
+            <button class="icon-btn" id="muteBtn" type="button" aria-label="静音" title="静音" style="width:26px;height:26px">
+              <svg id="volumeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>
+            </button>
+            <input id="volumeInput" type="range" min="0" max="100" value="70" step="1" aria-label="音量">
+          </div>
+        </div>
+
+        <button class="btn-ghost view-toggle" id="detailBtn" type="button" aria-pressed="false" title="查看歌曲详情">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.6"/></svg>
+          <span id="detailBtnLabel">详情</span>
+        </button>
+      </div>
+
+      <div class="progress-row">
+        <span class="time" id="timeCurrent">00:00</span>
+        <input id="seekInput" type="range" min="0" max="100" value="0" step="0.5" aria-label="播放进度">
+        <span class="time" id="timeTotal">00:00</span>
+      </div>
+    </section>
+
+    <header class="topbar" id="topbar">
+      <div class="topbar-title">
+        <h1 id="viewTitle">歌曲列表</h1>
+        <span class="chip" id="trackChip">36 首</span>
+      </div>
+      <div class="topbar-actions">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索歌曲或目录" aria-label="搜索歌曲或目录" autocomplete="off">
+        </label>
+      </div>
+    </header>
+
+    <div class="context-bar" id="contextBar" hidden>
+      <span class="crumb" id="contextCrumb">歌曲列表 / <b>歌曲详情</b></span>
+      <div class="head-actions">
+        <button class="btn-ghost" id="backBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          返回列表
+        </button>
+        <button class="btn-ghost" id="lyricsModeBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V6.2a1 1 0 0 1 .8-1l8-1.7a1 1 0 0 1 1.2 1v10.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
+          歌词模式
+        </button>
+        <button class="btn-ghost" id="backDetailBtn" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          返回详情
+        </button>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <!-- 列表视图 -->
+      <section id="listView">
+        <div class="table-card" id="tableCard">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-index" scope="col">序号</th>
+                <th scope="col">歌曲名称</th>
+                <th class="col-dir" scope="col">所在目录</th>
+                <th class="col-time" scope="col">时长</th>
+              </tr>
+            </thead>
+            <tbody id="trackBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="emptyState" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <h3 id="emptyTitle">没有找到匹配的歌曲</h3>
+          <p id="emptyHint">换个关键词，或清除当前目录筛选。</p>
+          <button class="btn-ghost" id="clearFilterBtn" type="button">清除筛选</button>
+        </div>
+
+        <div class="pager" id="pager">
+          <p class="pager-info" id="pagerInfo"></p>
+          <div class="pages" id="pages"></div>
+        </div>
+      </section>
+
+      <!-- 详情视图 -->
+      <section class="view-detail" id="detailView" hidden>
+        <div class="detail-body">
+          <div class="detail-side">
+            <div class="detail-art" id="detailArt" aria-hidden="true"><div class="disc"></div><span class="cover-play" id="detailCoverPlay"></span></div>
+            <dl class="facts" id="detailFacts"></dl>
+          </div>
+          <div class="detail-meta">
+            <div>
+              <h2 class="detail-title" id="detailTitle">—</h2>
+              <p class="detail-file" id="detailFile">—</p>
+            </div>
+            <div class="chips" id="detailChips"></div>
+            <div class="lyrics">
+              <h4>歌词 · 滚动高亮随播放进度同步</h4>
+              <div class="lyric-lines" id="lyricLines"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 歌词模式视图 -->
+      <section class="view-lyrics" id="lyricsView" hidden>
+        <div class="lyrics-stage" id="lyricsStage">
+          <div class="lyrics-stage-lines" id="lyricsStageLines"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 新建播放列表弹层 -->
+<div class="modal-backdrop" id="playlistModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="playlistModalTitle">
+    <h3 id="playlistModalTitle">新建播放列表</h3>
+    <div class="field">
+      <label for="plNameInput">播放列表名称</label>
+      <input id="plNameInput" type="text" placeholder="给播放列表设置一个名称，例如：国风音乐" spellcheck="false">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="plCancel" type="button">取消</button>
+      <button class="btn-primary" id="plConfirm" type="button">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加目录弹层 -->
+<div class="modal-backdrop" id="dirModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dirModalTitle">
+    <h3 id="dirModalTitle">添加目录</h3>
+    <div class="field">
+      <label for="dirPathInput">目录路径</label>
+      <input id="dirPathInput" type="text" value="E:\Music" spellcheck="false">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="dirCancel" type="button">取消</button>
+      <button class="btn-primary" id="dirConfirm" type="button">添加目录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 移除目录确认弹层 -->
+<div class="modal-backdrop" id="removeModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="removeModalTitle">
+    <h3 id="removeModalTitle">移除目录</h3>
+    <p id="removeModalText"></p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="removeCancel" type="button">取消</button>
+      <button class="btn-primary" id="removeConfirm" type="button">移除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script src="javascripts/script.js"></script>
+</body>
+</html>
