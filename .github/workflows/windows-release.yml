@@ -28,15 +28,21 @@ jobs:
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Setup Qt 6.8.3 (MSVC 2019 64-bit)
+      # aqtinstall 官方仅测试到 Python 3.13，避免 runner 自带 3.15 的兼容问题
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Setup Qt 6.8.3 (MSVC 2022 64-bit)
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
           host: 'windows'
           target: 'desktop'
-          arch: 'win64_msvc2019_64'
-          modules: 'svg'
-          cache: true
+          arch: 'win64_msvc2022_64'
+          modules: 'qtsvg'
+          cache: false
 
       - name: Prepare libVLC runtime
         shell: pwsh
