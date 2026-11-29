@@ -158,10 +158,21 @@ Write-Host "绿色包完成：$zip（用户解压即用，无需安装 Qt/VLC/�
 
 # ---------- 4. 可选：Inno Setup 安装包 ----------
 if ($Installer) {
-    if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
-        throw "未找到 iscc，请先安装 Inno Setup 或将其加入 PATH。"
+    $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+    if (-not $iscc) {
+        $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 5\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 5\ISCC.exe"
+        )
+        $iscc = $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    }
+    if (-not $iscc) {
+        throw "未找到 iscc。请安装 Inno Setup 6（winget install --id JRsoftware.InnoSetup -e）后重试；若只想发布绿色版，去掉 -Installer 参数即可。"
     }
     Write-Host "=== 生成 Inno Setup 安装包 ===" -ForegroundColor Cyan
+    Write-Host "iscc: $iscc" -ForegroundColor DarkGray
     $installerName = "VuquePlayerInstallerX86_64_$Version"
     $issText = Get-Content "installer.iss" -Raw -Encoding UTF8
     $issText = $issText -replace '(?m)^Source: .*$', "Source: `"dist\*`"; DestDir: `"{app}`"; Flags: ignoreversion recursesubdirs createallsubdirs"
@@ -171,7 +182,7 @@ if ($Installer) {
     $tmpIss = "installer_build_temp.iss"
     try {
         $issText | Set-Content $tmpIss -Encoding UTF8
-        iscc $tmpIss
+        & $iscc $tmpIss
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup 编译失败" }
     } finally {
         Remove-Item $tmpIss -Force -ErrorAction SilentlyContinue
