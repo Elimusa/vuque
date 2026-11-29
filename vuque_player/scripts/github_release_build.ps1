@@ -94,7 +94,7 @@ foreach ($doc in @("LICENSE", "THIRD_PARTY_NOTICES.md")) {
 
 # 4) 完整性校验
 foreach ($check in @(
-    "$Dist/VuquePlayer.exe", "$Dist/Qt6Core.dll", "$Dist/platforms/qwindows.dll",
+    "$Dist/VuquePlayer.exe", "$Dist/Qt6Core.dll", "$Dist/plugins/platforms/qwindows.dll",
     "$Dist/libvlc.dll", "$Dist/libvlccore.dll", "$Dist/plugins/codec",
     "$Dist/plugins/demux", "$Dist/LICENSE", "$Dist/THIRD_PARTY_NOTICES.md"
 )) {
