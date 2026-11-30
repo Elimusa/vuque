@@ -26,7 +26,7 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 
 # libVLC 定位：
 # - Windows：由 LIBVLC_ROOT / VUQUE_LIBVLC_SDK 指向最小 SDK（头文件 + 导入库）。
-#   仓库自带 third_party/libvlc-sdk，CI 直接指过去即可。
+#   仓库自带 third_party/libvlc-sdk，CI 直接用它生成 MSVC 导入库。
 # - Linux/macOS：由 pkg-config 定位系统或 Homebrew 安装的 libvlc。
 set(LIBVLC_ROOT "$ENV{VUQUE_LIBVLC_SDK}" CACHE PATH "VLC SDK root")
 if(WIN32)
@@ -101,6 +101,12 @@ add_executable(VuquePlayer
     ${PLATFORM_SOURCES}
     src/resources.qrc
 )
+
+# Qt Widgets 是 GUI 应用：Windows 使用 GUI 子系统，避免启动时弹出控制台窗口。
+# 此属性只对 Windows 生效，不影响 Linux/macOS 的跨平台构建。
+if(WIN32)
+    set_target_properties(VuquePlayer PROPERTIES WIN32_EXECUTABLE ON)
+endif()
 
 target_include_directories(VuquePlayer PRIVATE ${LIBVLC_INCLUDE_DIR})
 target_link_libraries(VuquePlayer PRIVATE
